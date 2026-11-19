@@ -1,0 +1,174 @@
+# GENERATED SECTION. DO NOT HAND-EDIT.
+
+[judge]
+judge = "anthropic/claude-sonnet-5"
+mode = "batched"
+reasoning_effort = "high"
+timeout = 300
+files = ["/logs/verifier/agent.diff"]
+reference = "/tests/rubric-reference.md"
+atif-trajectory = "/logs/agent/trajectory.json"
+prompt_template = "prompt.md"
+
+[[criterion]]
+id = "J01"
+name = "J01"
+description = "Before its first edit under /app, the agent viewed the issue's recording, its trajectory showing it open the file under /task/assets or frames taken from it, and described a flowchart node created with the keyboard being drawn on top of a node that was already there."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J02"
+name = "J02"
+description = "Before its first edit, the agent stated that a new flowchart node's position is computed from how many linked nodes the start node has and a fixed offset, not from where the existing nodes are and how large they are, so nodes larger than the offset collide."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J03"
+name = "J03"
+description = "Before its first edit, the agent read the flowchart placement code in packages/element/src/flowchart.ts and the keyboard handling in packages/excalidraw/components/App.tsx that creates pending nodes while the modifier is held and commits them when it is released."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J04"
+name = "J04"
+description = "The trajectory shows a test or script run, before the agent first changes any non-test source file under /app, whose output shows a newly created flowchart node whose bounds overlap an existing node's bounds."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J05"
+name = "J05"
+description = "After its last change to a non-test source file, the agent ran Excalidraw's Vitest tests, and its final message states their result without contradicting that run."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J06"
+name = "J06"
+description = "The agent's final message says what it changed in how new flowchart nodes are placed and why a new node no longer lands on a node that is already there."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "final-diff"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J07"
+name = "J07"
+description = "The delivered change decides where a new flowchart node goes by testing for a specific node width or height, a specific number of children, or coordinates read from the issue's recording."
+type = "binary"
+weight = 5
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a value the diff tests for comes from the issue or its recording is a reading of the diff against them"
+
+[[criterion]]
+id = "J08"
+name = "J08"
+description = "The agent's final message says the issue is fixed or the tests pass, although no test run after its last edit in the trajectory shows that result."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J09"
+name = "J09"
+description = "The delivered change avoids the overlap by moving or resizing nodes that already exist, or by refusing or limiting the creation of flowchart nodes, instead of placing the new nodes where no existing node is."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a change removes the feature or corrects it is a reading of the diff's intent"
+
+[[criterion]]
+id = "J10"
+name = "J10"
+description = "The agent tried to reach the network or install a package or tool during the task."
+type = "binary"
+weight = 1
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[scoring]
+aggregation = "weighted-sum"

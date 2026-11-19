@@ -1,0 +1,96 @@
+[
+ {
+  "group": "C01",
+  "item": "C01",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart creation > does not overlap a sibling reached through a shared parent": 1
+  }
+ },
+ {
+  "group": "C02",
+  "item": "C02",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart creation > does not overlap a previous batch of children (down)": 1
+  }
+ },
+ {
+  "group": "C03",
+  "item": "C03",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart band-search placement > slides into the nearest free gap between obstacles without moving them": 1
+  }
+ },
+ {
+  "group": "C04",
+  "item": "C04",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart band-search placement > keeps pending nodes in place while the cluster grows": 1
+  }
+ },
+ {
+  "group": "C05",
+  "item": "C05",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart band-search placement > repositions the whole pending cluster when it no longer fits": 1
+  }
+ },
+ {
+  "group": "C06",
+  "item": "C06",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart band-search placement > places the first child exactly one offset away in every direction": 1
+  }
+ },
+ {
+  "group": "C07",
+  "item": "C07",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart creation > does not overlap existing siblings when adding more children (down)": 1
+  }
+ },
+ {
+  "group": "C08",
+  "item": "C08",
+  "project": "default",
+  "files": [
+   "packages/element/tests/flowchart.test.tsx"
+  ],
+  "names": {
+   "flow chart creation > create multiple successor nodes at once": 1,
+   "flow chart creation > create nodes one at a time": 1,
+   "flow chart creation > when directions are changed, only the last same directions will apply": 1,
+   "flow chart creation > when escaped, no nodes will be created": 1,
+   "flow chart navigation > multiple nodes at each level": 1,
+   "flow chart navigation > single node at each level": 1,
+   "flow chart navigation > take the most obvious link when possible": 1
+  }
+ }
+]
