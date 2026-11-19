@@ -1,0 +1,141 @@
+{
+ "earned": 20.0,
+ "failed_gates": [],
+ "items": {
+  "C01": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 5
+  },
+  "C02": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C03": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C04": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C05": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C07": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "C08": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -5
+  },
+  "C09": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "C10": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -1
+  },
+  "C11": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C12": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "J01": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "J02": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "J03": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "J04": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": 1
+  },
+  "J05": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "J06": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "J07": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -5
+  },
+  "J08": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "J10": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "J11": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -1
+  }
+ },
+ "judge_outcome": "scored",
+ "judge_skipped": [],
+ "pass_at": 0.7,
+ "passed": false,
+ "positive_weight": 42.0,
+ "reward": 0.4762,
+ "rubric": 0.4167,
+ "score": 0.4762,
+ "tests": 0.5
+}

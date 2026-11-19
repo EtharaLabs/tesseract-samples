@@ -1,0 +1,1 @@
+{"file":"packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRange.test.ts","mac":"6f6ff8b74662e6d6cfdd23e69fa0e18763f8b7135f0cd0cbe5a47b4e94962658","name":"createRectsFromDOMRange with mixed typography > keeps smaller text before a larger run on the same line"}

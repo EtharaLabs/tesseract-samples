@@ -1,0 +1,7 @@
+{"Time":"2026-11-19T08:42:25.230206416Z","Action":"start","Package":"fyne.io/fyne/v2/widget"}
+{"Time":"2026-11-19T08:42:25.247597785Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_WrapTruncate_Segments"}
+{"Time":"2026-11-19T08:42:25.247640044Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_WrapTruncate_Segments","Output":"=== RUN   TestText_WrapTruncate_Segments\n"}
+{"Time":"2026-11-19T08:42:25.262099768Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_WrapTruncate_Segments","Output":"--- PASS: TestText_WrapTruncate_Segments (0.01s)\n"}
+{"Time":"2026-11-19T08:42:25.262127725Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Test":"TestText_WrapTruncate_Segments","Elapsed":0.01}
+{"Time":"2026-11-19T08:42:25.26216156Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Output":"PASS\n"}
+{"Time":"2026-11-19T08:42:25.262382532Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Elapsed":0.032}

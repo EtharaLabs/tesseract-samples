@@ -1,0 +1,232 @@
+--- a/crates/egui_extras/src/layout.rs
++++ b/crates/egui_extras/src/layout.rs
+@@ -158,7 +158,15 @@
+         child_ui.set_min_size(max_rect.size());
+ 
+         let allocation_rect = if self.ui.is_sizing_pass() {
+-            used_rect
++            if flags.clip {
++                // Clipped content must not make the parent wider/taller than the cell,
++                // or e.g. a resizing `Window` can't shrink past it.
++                let min = used_rect.min.max(max_rect.min);
++                let max = used_rect.max.min(max_rect.max).max(min);
++                Rect::from_min_max(min, max)
++            } else {
++                used_rect
++            }
+         } else if flags.clip {
+             max_rect
+         } else {
+--- a/crates/egui_extras/src/table.rs
++++ b/crates/egui_extras/src/table.rs
+@@ -602,8 +602,8 @@
+         // Make sure that the stored widths aren't out-dated:
+         let state = state.filter(|state| state.column_widths.len() == columns.len());
+ 
+-        let is_sizing_pass =
+-            ui.is_sizing_pass() || state.is_none() && columns.iter().any(|c| c.is_auto());
++        let is_auto_sizing = state.is_none() && columns.iter().any(|c| c.is_auto());
++        let is_sizing_pass = ui.is_sizing_pass() || is_auto_sizing;
+ 
+         let mut state = state.unwrap_or_else(|| {
+             let initial_widths =
+@@ -614,7 +614,9 @@
+             }
+         });
+ 
+-        if !is_sizing_pass && state.max_used_widths.len() == columns.len() {
++        // Also done when our parent is in a sizing pass (e.g. a `Window` being resized),
++        // so that we are measured with up-to-date column widths.
++        if !is_auto_sizing && state.max_used_widths.len() == columns.len() {
+             // Make sure any non-resizable `remainder` columns are updated
+             // to take up the remainder of the current available width.
+             // Also handles changing item spacing.
+--- a/crates/egui_extras/tests/clip_sizing_pass.rs
++++ b/crates/egui_extras/tests/clip_sizing_pass.rs
+@@ -0,0 +1,186 @@
++//! Clipped table/strip cells must not grow their parent during a sizing pass.
++
++use egui::{Align, Context, Layout, Pos2, Rect, RichText, Sense, Ui, UiBuilder, Vec2, pos2, vec2};
++use egui_extras::{Column, Size, StripBuilder, TableBuilder};
++
++const LONG_TEXT: &str =
++    "09 Il faut plonger les enfants dans des cuvettes de sang, et encore beaucoup plus de texte";
++
++/// Run `add_contents` inside a sizing-pass `Ui` with the given width, and return the measured size.
++fn measure_in_sizing_pass(width: f32, add_contents: impl FnOnce(&mut Ui)) -> Vec2 {
++    let ctx = Context::default();
++    let mut add_contents = Some(add_contents);
++    let mut measured = Vec2::ZERO;
++    let output = ctx.run_ui(egui::RawInput::default(), |ui| {
++        let max_rect = Rect::from_min_size(ui.cursor().min, vec2(width, 300.0));
++        let response = ui.scope_builder(UiBuilder::new().sizing_pass().max_rect(max_rect), |ui| {
++            (add_contents.take().expect("run_ui runs the closure once"))(ui);
++        });
++        measured = response.response.rect.size();
++    });
++    output.drop_without_applying_deltas();
++    measured
++}
++
++fn table(ui: &mut Ui, clip: bool, truncate: bool) {
++    TableBuilder::new(ui)
++        .cell_layout(Layout::left_to_right(Align::Center))
++        .column(Column::exact(80.0).clip(clip))
++        .column(Column::exact(20.0))
++        .auto_shrink([false, false])
++        .body(|body| {
++            body.rows(18.0, 3, |mut row| {
++                row.col(|ui| {
++                    let label = egui::Label::new(RichText::new(LONG_TEXT));
++                    ui.add(if truncate { label.truncate() } else { label });
++                });
++                row.col(|ui| {
++                    let _ = ui.button("♥");
++                });
++            });
++        });
++}
++
++fn strip(ui: &mut Ui, clip: bool, content_width: f32) {
++    StripBuilder::new(ui)
++        .clip(clip)
++        .size(Size::exact(80.0))
++        .size(Size::exact(20.0))
++        .horizontal(|mut strip| {
++            strip.cell(|ui| {
++                ui.allocate_exact_size(vec2(content_width, 10.0), Sense::hover());
++            });
++            strip.cell(|ui| {
++                ui.allocate_exact_size(vec2(10.0, 10.0), Sense::hover());
++            });
++        });
++}
++
++#[test]
++fn clipped_table_column_does_not_grow_sizing_pass() {
++    for truncate in [false, true] {
++        let size = measure_in_sizing_pass(100.0, |ui| table(ui, true, truncate));
++        assert!(
++            size.x <= 120.0,
++            "Clipped table measured too wide (truncate: {truncate}): {size:?}"
++        );
++    }
++}
++
++#[test]
++fn unclipped_table_column_still_grows_sizing_pass() {
++    let size = measure_in_sizing_pass(100.0, |ui| table(ui, false, false));
++    assert!(
++        size.x > 200.0,
++        "Unclipped table should measure its content: {size:?}"
++    );
++}
++
++#[test]
++fn clipped_strip_cell_is_limited_to_cell_size() {
++    let size = measure_in_sizing_pass(100.0, |ui| strip(ui, true, 500.0));
++    let spacing = egui::Spacing::default().item_spacing.x;
++    assert_eq!(size.x, 80.0 + spacing + 10.0);
++}
++
++#[test]
++fn clipped_strip_cell_smaller_than_cell_measures_own_size() {
++    let size = measure_in_sizing_pass(100.0, |ui| strip(ui, true, 30.0));
++    let spacing = egui::Spacing::default().item_spacing.x;
++    assert_eq!(size.x, 30.0 + spacing + 10.0);
++}
++
++#[test]
++fn unclipped_strip_cell_measures_content() {
++    let size = measure_in_sizing_pass(100.0, |ui| strip(ui, false, 500.0));
++    let spacing = egui::Spacing::default().item_spacing.x;
++    assert_eq!(size.x, 500.0 + spacing + 10.0);
++}
++
++/// Drags the resize corner of a `Window` containing a table with a clipped column to the left,
++/// and returns the resulting window width.
++fn window_width_after_shrink_drag(truncate: bool) -> f32 {
++    let ctx = Context::default();
++    let screen = Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 800.0));
++    let mut window_rect = Rect::NOTHING;
++
++    let mut run = |events: Vec<egui::Event>| {
++        let input = egui::RawInput {
++            screen_rect: Some(screen),
++            events,
++            ..Default::default()
++        };
++        let output = ctx.run_ui(input, |ui| {
++            let response = egui::Window::new("Music Player")
++                .default_pos(pos2(10.0, 10.0))
++                .default_size(vec2(400.0, 300.0))
++                .min_width(50.0)
++                .resizable(true)
++                .show(ui.ctx(), |ui| {
++                    let available_width = ui.available_width() - ui.spacing().item_spacing.x;
++                    TableBuilder::new(ui)
++                        .cell_layout(Layout::left_to_right(Align::Center))
++                        .column(Column::exact((available_width - 30.0).max(0.0)).clip(true))
++                        .column(Column::exact(30.0))
++                        .striped(true)
++                        .auto_shrink([false, false])
++                        .body(|body| {
++                            body.rows(18.0, 5, |mut row| {
++                                row.col(|ui| {
++                                    let label = egui::Label::new(LONG_TEXT);
++                                    ui.add(if truncate { label.truncate() } else { label });
++                                });
++                                row.col(|ui| {
++                                    let _ = ui.button("♥");
++                                });
++                            });
++                        });
++                })
++                .expect("window is open");
++            window_rect = response.response.rect;
++        });
++        output.drop_without_applying_deltas();
++        window_rect
++    };
++
++    for _ in 0..3 {
++        run(vec![]);
++    }
++    let initial_rect = run(vec![]);
++
++    let corner = initial_rect.right_bottom() - vec2(3.0, 3.0);
++    run(vec![egui::Event::PointerMoved(corner)]);
++    run(vec![egui::Event::PointerButton {
++        pos: corner,
++        button: egui::PointerButton::Primary,
++        pressed: true,
++        modifiers: Default::default(),
++    }]);
++
++    let mut pos = corner;
++    for _ in 0..30 {
++        pos.x -= 10.0;
++        run(vec![egui::Event::PointerMoved(pos)]);
++    }
++    let mut last_rect = initial_rect;
++    for _ in 0..3 {
++        last_rect = run(vec![egui::Event::PointerMoved(pos)]);
++    }
++
++    assert!(
++        initial_rect.width() > 350.0,
++        "unexpected initial window rect: {initial_rect:?}"
++    );
++    last_rect.width()
++}
++
++#[test]
++fn window_with_clipped_table_can_shrink() {
++    for truncate in [false, true] {
++        let width = window_width_after_shrink_drag(truncate);
++        assert!(
++            width < 200.0,
++            "Window should shrink when the table column clips (truncate: {truncate}), got width {width}"
++        );
++    }
++}

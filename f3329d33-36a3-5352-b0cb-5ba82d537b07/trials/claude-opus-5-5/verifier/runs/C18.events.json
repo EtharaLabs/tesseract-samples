@@ -1,0 +1,7 @@
+{"Time":"2026-11-19T08:42:33.01134592Z","Action":"start","Package":"fyne.io/fyne/v2/widget"}
+{"Time":"2026-11-19T08:42:33.028705776Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_ShorterThanALine"}
+{"Time":"2026-11-19T08:42:33.028742275Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_ShorterThanALine","Output":"=== RUN   TestText_Truncate_ShorterThanALine\n"}
+{"Time":"2026-11-19T08:42:33.058498477Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_ShorterThanALine","Output":"--- PASS: TestText_Truncate_ShorterThanALine (0.03s)\n"}
+{"Time":"2026-11-19T08:42:33.05852632Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_ShorterThanALine","Elapsed":0.03}
+{"Time":"2026-11-19T08:42:33.058548751Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Output":"PASS\n"}
+{"Time":"2026-11-19T08:42:33.058782025Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Elapsed":0.047}

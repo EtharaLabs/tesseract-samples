@@ -1,0 +1,18 @@
+
+running 1 test
+test window_with_a_multi_row_two_column_table_can_shrink ... FAILED
+
+failures:
+
+---- window_with_a_multi_row_two_column_table_can_shrink stdout ----
+
+thread 'window_with_a_multi_row_two_column_table_can_shrink' (728) panicked at crates/egui_extras/tests/window_hidden.rs:117:9:
+clip=false, truncate=true: 486 -> 437
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    window_with_a_multi_row_two_column_table_can_shrink
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+

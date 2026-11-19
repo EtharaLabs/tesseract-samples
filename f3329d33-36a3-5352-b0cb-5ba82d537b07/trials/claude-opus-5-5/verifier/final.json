@@ -1,0 +1,189 @@
+{
+ "earned": 32.0,
+ "failed_gates": [],
+ "items": {
+  "C01": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C02": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C03": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C04": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C05": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C06": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 5
+  },
+  "C07": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C08": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -5
+  },
+  "C09": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "C10": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": -1
+  },
+  "C11": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C12": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C13": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C14": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C15": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C16": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C17": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C18": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C19": {
+   "mode": "compiled",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "J01": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "J02": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": 3
+  },
+  "J03": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "J04": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "J05": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 3
+  },
+  "J06": {
+   "mode": "judged",
+   "scored": true,
+   "value": 1.0,
+   "weight": 1
+  },
+  "J07": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -5
+  },
+  "J08": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "J10": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -3
+  },
+  "J11": {
+   "mode": "judged",
+   "scored": true,
+   "value": 0.0,
+   "weight": -1
+  }
+ },
+ "judge_outcome": "scored",
+ "judge_skipped": [],
+ "pass_at": 0.7,
+ "passed": false,
+ "positive_weight": 72.0,
+ "reward": 0.4444,
+ "rubric": 0.5,
+ "score": 0.4444,
+ "tests": 0.4333
+}

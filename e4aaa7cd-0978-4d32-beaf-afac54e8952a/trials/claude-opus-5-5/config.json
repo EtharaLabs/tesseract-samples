@@ -1,0 +1,27 @@
+{
+    "task": {
+        "path": "eval_outputs/swebmm-tesseract-openhands-sdk/anthropic/claude-opus-5-5_sdk_43376f1_maxiter_500_N_pass-at-1-opus-5-5-allowlist/workspaces/e4aaa7cd-0978-4d32-beaf-afac54e8952a.r000/e4aaa7cd-0978-4d32-beaf-afac54e8952a"
+    },
+    "trial_name": "e4aaa7cd-0978-4d32-beaf-afac54e8__Rdg2Auk",
+    "trials_dir": "/home/ec2-user/tesseract-harness/eval_outputs/swebmm-tesseract-openhands-sdk/anthropic/claude-opus-5-5_sdk_43376f1_maxiter_500_N_pass-at-1-opus-5-5-allowlist/trials/e4aaa7cd-0978-4d32-beaf-afac54e8952a.r000/attempt_1/harbor_output/2026-11-19__08-24-42",
+    "agent": {
+        "name": "openhands-sdk",
+        "model_name": "anthropic/claude-opus-5-5",
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ]
+    },
+    "environment": {
+        "type": "docker",
+        "extra_allowed_hosts": [
+            "astral.sh",
+            "releases.astral.sh",
+            "github.com",
+            "objects.githubusercontent.com",
+            "raw.githubusercontent.com",
+            "pypi.org",
+            "files.pythonhosted.org"
+        ]
+    },
+    "job_id": "fbd89793-c6a1-4d47-8830-9f9db1bceac3"
+}

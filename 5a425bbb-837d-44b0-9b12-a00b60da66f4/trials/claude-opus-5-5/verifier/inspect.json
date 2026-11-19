@@ -1,0 +1,16 @@
+{
+ "added": [
+  "crates/fresh-editor/tests/block_selection_highlight_matches_copy.rs"
+ ],
+ "changed": true,
+ "debug_leftovers": [],
+ "deleted": [],
+ "edited_existing_tests": [],
+ "edited_manifests": [],
+ "integrity_violations": [],
+ "modified": [
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/contexts.rs",
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs",
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs"
+ ]
+}

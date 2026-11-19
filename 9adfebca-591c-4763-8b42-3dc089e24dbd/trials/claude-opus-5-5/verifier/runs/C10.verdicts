@@ -1,0 +1,1 @@
+{"file":"packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts","mac":"22a09bcae91c266f46cb69610faf884793d1ee6dc5c496e74b3da6cc5eb66b82","name":"selection highlight over mixed typography (#9184) > paints exactly a selection that wraps across lines of mixed sizes"}

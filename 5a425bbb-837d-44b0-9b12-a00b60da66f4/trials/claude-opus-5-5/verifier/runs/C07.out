@@ -1,0 +1,20 @@
+
+running 1 test
+test e2e::issue_3150_block_selection_offset::block_collapsed_back_to_zero_width_paints_nothing ... ]12;#ffffff]52;c;Cg==\FAILED
+
+failures:
+
+---- e2e::issue_3150_block_selection_offset::block_collapsed_back_to_zero_width_paints_nothing stdout ----
+
+thread 'e2e::issue_3150_block_selection_offset::block_collapsed_back_to_zero_width_paints_nothing' (952) panicked at crates/fresh-editor/tests/e2e/issue_3150_block_selection_offset.rs:208:5:
+assertion `left == right` failed
+  left: "\n"
+ right: ""
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    e2e::issue_3150_block_selection_offset::block_collapsed_back_to_zero_width_paints_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4925 filtered out; finished in 0.15s
+

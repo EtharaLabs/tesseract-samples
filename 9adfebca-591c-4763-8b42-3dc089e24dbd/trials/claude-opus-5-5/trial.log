@@ -1,0 +1,14 @@
+Skipping image OS validation for hb__99320e0d4162595b8e7f9ff2a64570c4: docker inspect returned 1
+Running command: mkdir -p /opt/openhands-sdk-venv && chown 1000:1000 /opt/openhands-sdk-venv
+Command outputs captured
+Running command: set -euo pipefail; curl -LsSf https://astral.sh/uv/install.sh | sh && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && uv python install 3.12 && uv venv /opt/openhands-sdk-venv --python 3.12 --clear && source /opt/openhands-sdk-venv/bin/activate && uv pip install openhands-sdk openhands-tools fastapi
+Command outputs captured
+Running command: chown 1000 /installed-agent/instruction.txt
+Command outputs captured
+Running command: /opt/openhands-sdk-venv/bin/python /installed-agent/run_agent.py     --instruction-file=/installed-agent/instruction.txt     --logs-dir="$AGENT_LOGS_DIR"     --trajectory-path="$TRAJECTORY_PATH"     2>&1 | stdbuf -oL tee /logs/agent/openhands_sdk.txt
+Command outputs captured
+Collecting main service artifacts
+Running collect hook in service 'main': 'mkdir -p /tmp/deliverables && tar -C /app --exclude=node_modules -cf /tmp/deliverables/D1_source.tar .'
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__415fef7d37fed10c68f1d87f14d0928d: docker inspect returned 1
+The verifier.env contains an API key (often the case for LLM-based verifiers). You will incur costs associated with the API calls.

@@ -1,0 +1,20 @@
+
+running 1 test
+test e2e::issue_3150_block_selection_offset::zero_width_block_copies_nothing ... ]12;#ffffff]52;c;Cgo=\FAILED
+
+failures:
+
+---- e2e::issue_3150_block_selection_offset::zero_width_block_copies_nothing stdout ----
+
+thread 'e2e::issue_3150_block_selection_offset::zero_width_block_copies_nothing' (936) panicked at crates/fresh-editor/tests/e2e/issue_3150_block_selection_offset.rs:185:5:
+assertion `left == right` failed: a zero-width block selects no text, so Ctrl+C is a no-op
+  left: "\n\n"
+ right: "untouched"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    e2e::issue_3150_block_selection_offset::zero_width_block_copies_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4925 filtered out; finished in 0.11s
+

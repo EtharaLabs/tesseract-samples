@@ -1,0 +1,929 @@
+--- a/packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRangeMixedFonts.test.ts
++++ b/packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRangeMixedFonts.test.ts
+@@ -0,0 +1,131 @@
++/**
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ *
++ */
++
++import {createRectsFromDOMRange} from '@lexical/selection';
++import {describe, expect, it, onTestFinished} from 'vitest';
++
++function setupRoot(html: string): HTMLDivElement {
++  const root = document.createElement('div');
++  root.style.position = 'absolute';
++  root.style.left = '0px';
++  root.style.top = '0px';
++  root.style.width = '600px';
++  root.style.padding = '0px';
++  root.style.font = '16px/1.5 sans-serif';
++  root.innerHTML = html;
++  document.body.appendChild(root);
++  onTestFinished(() => root.remove());
++  return root;
++}
++
++function getTextNodes(root: HTMLElement): Text[] {
++  const texts: Text[] = [];
++  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (walker.nextNode()) {
++    texts.push(walker.currentNode as Text);
++  }
++  return texts;
++}
++
++function selectAcrossTexts(root: HTMLElement): Range {
++  const texts = getTextNodes(root);
++  const last = texts[texts.length - 1];
++  const range = document.createRange();
++  range.setStart(texts[0], 2);
++  range.setEnd(last, last.length - 2);
++  return range;
++}
++
++function expectEveryTextRectCovered(root: HTMLElement, range: Range) {
++  const rects = createRectsFromDOMRange({getRootElement: () => root}, range);
++  for (const text of getTextNodes(root)) {
++    const textRange = document.createRange();
++    textRange.selectNodeContents(text);
++    if (text === range.startContainer) {
++      textRange.setStart(text, range.startOffset);
++    }
++    if (text === range.endContainer) {
++      textRange.setEnd(text, range.endOffset);
++    }
++    for (const textRect of Array.from(textRange.getClientRects())) {
++      const centerX = textRect.left + textRect.width / 2;
++      const centerY = textRect.top + textRect.height / 2;
++      expect(
++        rects.some(
++          rect =>
++            rect.left <= centerX &&
++            rect.right >= centerX &&
++            rect.top <= centerY &&
++            rect.bottom >= centerY,
++        ),
++        `"${text.data}" is covered`,
++      ).toBe(true);
++    }
++  }
++  return rects;
++}
++
++describe('createRectsFromDOMRange with mixed inline formatting', () => {
++  it('keeps smaller text between larger text', () => {
++    const root = setupRoot(
++      '<p style="margin:0"><span>Hello big text </span>' +
++        '<strong style="font-size:10px">small bold</strong>' +
++        '<span> more big text</span></p>',
++    );
++    const rects = expectEveryTextRectCovered(root, selectAcrossTexts(root));
++    expect(rects).toHaveLength(3);
++    // Ordered left to right, as all three are on the same line.
++    expect(rects[0].left).toBeLessThan(rects[1].left);
++    expect(rects[1].left).toBeLessThan(rects[2].left);
++  });
++
++  it('keeps much smaller text between much larger text', () => {
++    const root = setupRoot(
++      '<p style="margin:0"><span style="font-size:32px">Hello big </span>' +
++        '<strong style="font-size:10px">small bold</strong>' +
++        '<span style="font-size:32px"> more big</span></p>',
++    );
++    const rects = expectEveryTextRectCovered(root, selectAcrossTexts(root));
++    expect(rects).toHaveLength(3);
++    expect(rects[0].left).toBeLessThan(rects[1].left);
++    expect(rects[1].left).toBeLessThan(rects[2].left);
++  });
++
++  it('keeps adjacent rects that overlap by a fraction of a pixel', () => {
++    // Runs in different font families can overlap by a sub-pixel amount; a
++    // negative margin reproduces that independently of the installed fonts.
++    // The taller run comes first so it precedes the next one when sorted.
++    const root = setupRoot(
++      '<p style="margin:0"><span style="font-family:monospace;font-size:18px">Hello std text </span>' +
++        '<span style="font-family:serif;margin-left:-0.5px">other family</span>' +
++        '<span style="font-family:monospace;font-size:18px;margin-left:-0.5px"> more std</span></p>',
++    );
++    const rects = expectEveryTextRectCovered(root, selectAcrossTexts(root));
++    expect(rects).toHaveLength(3);
++  });
++
++  it('keeps lines whose text rects overlap vertically', () => {
++    const root = setupRoot(
++      '<p style="margin:0;line-height:1"><span>first line</span><br>' +
++        '<span>second line</span></p>',
++    );
++    const rects = expectEveryTextRectCovered(root, selectAcrossTexts(root));
++    expect(rects).toHaveLength(2);
++  });
++
++  it('drops the duplicate rect of a fully selected inline element', () => {
++    const root = setupRoot(
++      '<p style="margin:0">ab <strong style="font-size:10px">cd</strong> ef</p>',
++    );
++    const range = selectAcrossTexts(root);
++    // The <strong> box and its text produce identical rects.
++    expect(range.getClientRects()).toHaveLength(4);
++    const rects = expectEveryTextRectCovered(root, range);
++    expect(rects).toHaveLength(3);
++  });
++});
+--- a/packages/lexical-selection/src/utils.ts
++++ b/packages/lexical-selection/src/utils.ts
+@@ -143,38 +143,84 @@
+   const rootPadding =
+     parseFloat(computedStyle.paddingLeft) +
+     parseFloat(computedStyle.paddingRight);
+-  const selectionRects = Array.from(range.getClientRects());
+-  let selectionRectsLength = selectionRects.length;
+-  //sort rects from top left to bottom right.
+-  selectionRects.sort((a, b) => {
+-    const top = a.top - b.top;
+-    // Some rects match position closely, but not perfectly,
+-    // so we give a 3px tolerance.
+-    if (Math.abs(top) <= 3) {
+-      return a.left - b.left;
++  // Exclude selections that span the entire element
++  const selectionRects = Array.from(range.getClientRects()).filter(
++    rect => rect.width + rootPadding !== rootRect.width,
++  );
++  selectionRects.sort(compareRectsInReadingOrder);
++  return removeOverlappingRects(selectionRects);
++}
++
++/**
++ * Whether `rect` overlaps `prevRect`, a rect that precedes it in reading order,
++ * e.g. the box of a fully selected element and the rect of its own text.
++ * Adjacent runs in different font families can overlap by a fraction of a
++ * pixel, so a horizontal overlap of up to 1px doesn't count unless `rect` lies
++ * entirely within `prevRect`. Rects on the same line but of different heights
++ * (mixed font sizes) only overlap if they overlap horizontally, and a rect
++ * whose vertical center is below `prevRect` (the next line of tightly spaced
++ * text) doesn't overlap it at all.
++ */
++function isOverlappingRect(prevRect: DOMRect, rect: DOMRect): boolean {
++  const prevRight = prevRect.left + prevRect.width;
++  const right = rect.left + rect.width;
++  return (
++    prevRect.top <= rect.top &&
++    rect.top + rect.height / 2 < prevRect.top + prevRect.height &&
++    (Math.min(prevRight, right) - Math.max(prevRect.left, rect.left) > 1 ||
++      (prevRect.left <= rect.left && right <= prevRight))
++  );
++}
++
++/**
++ * Excludes rects that overlap a preceding kept rect in the sorted list.
++ */
++function removeOverlappingRects(rects: DOMRect[]): DOMRect[] {
++  // A kept rect that ends above the top of every remaining rect can't overlap
++  // any of them, so it needn't be compared against anymore.
++  const remainingMinTops: number[] = [];
++  let minTop = Infinity;
++  for (let i = rects.length - 1; i >= 0; i--) {
++    minTop = Math.min(minTop, rects[i].top);
++    remainingMinTops[i] = minTop;
++  }
++  const keptRects: DOMRect[] = [];
++  let activeRects: DOMRect[] = [];
++  rects.forEach((rect, i) => {
++    activeRects = activeRects.filter(
++      prevRect => prevRect.top + prevRect.height > remainingMinTops[i],
++    );
++    if (!activeRects.some(prevRect => isOverlappingRect(prevRect, rect))) {
++      keptRects.push(rect);
++      activeRects.push(rect);
+     }
+-    return top;
+   });
+-  let prevRect;
+-  for (let i = 0; i < selectionRectsLength; i++) {
+-    const selectionRect = selectionRects[i];
+-    // Exclude rects that overlap preceding Rects in the sorted list.
+-    const isOverlappingRect =
+-      prevRect &&
+-      prevRect.top <= selectionRect.top &&
+-      prevRect.top + prevRect.height > selectionRect.top &&
+-      prevRect.left + prevRect.width > selectionRect.left;
+-    // Exclude selections that span the entire element
+-    const selectionSpansElement =
+-      selectionRect.width + rootPadding === rootRect.width;
+-    if (isOverlappingRect || selectionSpansElement) {
+-      selectionRects.splice(i--, 1);
+-      selectionRectsLength--;
+-      continue;
+-    }
+-    prevRect = selectionRect;
+-  }
+-  return selectionRects;
++  return keptRects;
++}
++
++function isCenterWithin(rect: DOMRect, other: DOMRect): boolean {
++  const center = rect.top + rect.height / 2;
++  return center >= other.top && center <= other.top + other.height;
++}
++
++/**
++ * Orders rects from top left to bottom right. Rects on the same line can have
++ * very different tops (e.g. smaller text is aligned to the baseline of larger
++ * text), so rects whose vertical center lies within the other's vertical span
++ * are considered to be on the same line and ordered by their left edge.
++ */
++function compareRectsInReadingOrder(a: DOMRect, b: DOMRect): number {
++  const centerDelta = a.top + a.height / 2 - (b.top + b.height / 2);
++  // Some rects match position closely, but not perfectly,
++  // so we give a 3px tolerance.
++  if (
++    Math.abs(centerDelta) <= 3 ||
++    isCenterWithin(a, b) ||
++    isCenterWithin(b, a)
++  ) {
++    return a.left - b.left;
++  }
++  return centerDelta;
+ }
+ 
+ /**
+--- a/packages/lexical-utils/src/__tests__/browser/positionNodeOnRange.test.ts
++++ b/packages/lexical-utils/src/__tests__/browser/positionNodeOnRange.test.ts
+@@ -0,0 +1,125 @@
++/**
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ *
++ */
++
++import {buildEditorFromExtensions} from '@lexical/extension';
++import {createRectsFromDOMRange} from '@lexical/selection';
++import {positionNodeOnRange} from '@lexical/utils';
++import {
++  $createParagraphNode,
++  $createTextNode,
++  $getRoot,
++  defineExtension,
++  type LexicalEditor,
++} from 'lexical';
++import {describe, expect, it, onTestFinished} from 'vitest';
++
++function mountEditor(
++  font: string,
++  texts: [text: string, style: string][],
++): LexicalEditor {
++  const container = document.createElement('div');
++  container.style.position = 'absolute';
++  container.style.left = '0px';
++  container.style.top = '0px';
++  const rootElement = document.createElement('div');
++  rootElement.contentEditable = 'true';
++  rootElement.style.width = '600px';
++  rootElement.style.font = font;
++  container.append(rootElement);
++  document.body.append(container);
++
++  const editor = buildEditorFromExtensions(
++    defineExtension({
++      $initialEditorState: null,
++      name: '[position-node-on-range-browser]',
++    }),
++  );
++  onTestFinished(() => {
++    editor.dispose();
++    container.remove();
++  });
++  editor.setRootElement(rootElement);
++  editor.update(
++    () => {
++      const paragraph = $createParagraphNode();
++      for (const [text, style] of texts) {
++        paragraph.append($createTextNode(text).setStyle(style));
++      }
++      $getRoot().clear().append(paragraph);
++    },
++    {discrete: true},
++  );
++  return editor;
++}
++
++function selectRoot(editor: LexicalEditor): Range {
++  const range = document.createRange();
++  range.selectNodeContents(editor.getRootElement()!);
++  return range;
++}
++
++function positionNodes(editor: LexicalEditor, range: Range): HTMLElement[] {
++  let nodes: HTMLElement[] = [];
++  const stop = positionNodeOnRange(editor, range, nextNodes => {
++    nodes = nextNodes;
++  });
++  onTestFinished(stop);
++  return nodes;
++}
++
++describe('positionNodeOnRange in a real layout', () => {
++  it('places one node of its own width for each selection rect', () => {
++    // A narrow run pulled back over a wider one and raised half a pixel, so
++    // neither rect contains the other and both cover part of the selection.
++    const editor = mountEditor('16px/1 monospace', [
++      ['aaaaaaaaaaaaaaaa', ''],
++      [
++        'N',
++        'display:inline-block;width:12px;height:18px;margin-left:-100px;vertical-align:0.5px',
++      ],
++    ]);
++    const range = selectRoot(editor);
++    const rects = createRectsFromDOMRange(editor, range);
++    expect(rects).toHaveLength(2);
++
++    const nodes = positionNodes(editor, range);
++    expect(nodes.map(node => node.getBoundingClientRect().width)).toEqual(
++      rects.map(rect => expect.closeTo(rect.width, 1)),
++    );
++  });
++
++  it('covers text of mixed font sizes', () => {
++    const editor = mountEditor('16px/1.5 sans-serif', [
++      ['Hello big text ', ''],
++      ['small text', 'font-size: 10px'],
++      [' more big text', ''],
++    ]);
++    const range = selectRoot(editor);
++    const nodes = positionNodes(editor, range);
++    expect(nodes).toHaveLength(3);
++    const spans = Array.from(editor.getRootElement()!.querySelectorAll('span'));
++    expect(spans).toHaveLength(3);
++    for (const span of spans) {
++      const {left, right, top, bottom} = span.getBoundingClientRect();
++      const x = (left + right) / 2;
++      const y = (top + bottom) / 2;
++      expect(
++        nodes.some(node => {
++          const rect = node.getBoundingClientRect();
++          return (
++            rect.left <= x &&
++            rect.right >= x &&
++            rect.top <= y &&
++            rect.bottom >= y
++          );
++        }),
++        `"${span.textContent}" is covered`,
++      ).toBe(true);
++    }
++  });
++});
+--- a/packages/lexical-utils/src/dedupeSelectionRects.ts
++++ b/packages/lexical-utils/src/dedupeSelectionRects.ts
+@@ -28,18 +28,16 @@
+  * holds for the duplicate or spurious-wider cases, never for a legitimate
+  * sub-fragment that should be kept.
+  *
+- * On the `createRectsFromDOMRange` path (e.g. `positionNodeOnRange`): that
+- * helper's own `selectionSpansElement` filter already drops the full-block-width
+- * spurious rect, so there this mainly prevents the duplicate-doubling. The #7106
+- * extra-area paint is addressed for consumers that feed raw `getClientRects()`,
+- * where `selectionSpansElement` does not run — that is the path that needs it.
++ * `createRectsFromDOMRange` (used by `positionNodeOnRange`) already drops the
++ * full-block-width spurious rect and any rect contained in another, so this is
++ * meant for consumers that feed raw `getClientRects()`.
+  *
+  * Known limitation: the disjoint assumption holds for normal flow. Overlapping
+  * inline content — a negative margin, a transform, or a baseline-shifted inline
+  * decorator — can place a real sub-fragment inside a wider real-text rect on the
+- * same row; if a sub-pixel top offset also lets both clear
+- * `createRectsFromDOMRange`'s asymmetric overlap filter, keep-smaller drops the
+- * wider rect and under-paints the glyphs it uniquely covered. There is no
++ * same row, sub-pixel offset so that neither strictly contains the other;
++ * keep-smaller then drops the wider rect and under-paints the glyphs it
++ * uniquely covered. There is no
+  * rect-only fix: that wider rect is geometrically indistinguishable from the
+  * spurious-wider (#7106) rect, so keeping it would re-introduce the extra-area
+  * paint. See the under-paint characterization browser test.
+--- a/packages/lexical-utils/src/positionNodeOnRange.ts
++++ b/packages/lexical-utils/src/positionNodeOnRange.ts
+@@ -10,7 +10,6 @@
+ import {createRectsFromDOMRange} from '@lexical/selection';
+ import {getRootOwnerDocument, isHTMLElement, type LexicalEditor} from 'lexical';
+ 
+-import dedupeSelectionRects from './dedupeSelectionRects';
+ import px from './px';
+ 
+ const mutationObserverConfig = {
+@@ -55,7 +54,7 @@
+     invariant(parentDOMNode !== null, 'Unexpected null parentDOMNode');
+     const {left: parentLeft, top: parentTop} =
+       parentDOMNode.getBoundingClientRect();
+-    const rects = dedupeSelectionRects(createRectsFromDOMRange(editor, range));
++    const rects = createRectsFromDOMRange(editor, range);
+     if (!wrapperNode.isConnected) {
+       prependDOMNode(parentDOMNode, wrapperNode);
+     }
+--- a/packages/lexical-yjs/src/SyncCursors.ts
++++ b/packages/lexical-yjs/src/SyncCursors.ts
+@@ -23,6 +23,7 @@
+   type BaseSelection,
+   getRootOwnerDocument,
+   isDOMShadowRoot,
++  type LexicalEditor,
+   type LexicalNode,
+   type NodeKey,
+   type NodeMap,
+@@ -473,7 +474,6 @@
+     cursor.selection = nextSelection;
+   }
+ 
+-  const caret = nextSelection.caret;
+   const color = nextSelection.color;
+   const highlight = nextSelection.highlight;
+   const anchor = nextSelection.anchor;
+@@ -506,35 +506,14 @@
+       highlight.add(range);
+     }
+ 
+-    // Caret stays as a positioned element; anchor it to the focus end.
+-    const caretRange = range.cloneRange();
+-    caretRange.collapse(false);
+-    let caretRect: DOMRect = caretRange.getBoundingClientRect();
+-    if (caretRect.height === 0 && $isLineBreakNode(focusNode)) {
+-      // Bare <br>: collapsed range reports zero size. Fall back to the
+-      // line break's own box so the caret still renders.
+-      const focusEl = editor.getElementByKey(focusKey) as HTMLElement | null;
+-      if (focusEl !== null) {
+-        caretRect = focusEl.getBoundingClientRect();
+-      }
+-    }
+-
+-    setDOMStyleObject(caret.style, {
+-      'background-color': theme.cursor ? '' : color,
+-      bottom: '',
+-      height: `${caretRect.height || 16}px`,
+-      left: `${caretRect.left - containerRect.left}px`,
+-      'pointer-events': 'none',
+-      position: 'absolute',
+-      right: '',
+-      top: `${caretRect.top - containerRect.top}px`,
+-      width: '1px',
+-      'z-index': '10',
+-    });
+-
+-    if (caret.parentNode !== cursorsContainer) {
+-      cursorsContainer.appendChild(caret);
+-    }
++    positionCaret(
++      editor,
++      cursorsContainer,
++      nextSelection,
++      focusNode,
++      containerRect,
++      theme,
++    );
+     return;
+   }
+ 
+@@ -620,12 +599,6 @@
+         'z-index': '5',
+       });
+     }
+-
+-    if (i === selectionRectsLength - 1) {
+-      if (caret.parentNode !== selection) {
+-        selection.appendChild(caret);
+-      }
+-    }
+   }
+ 
+   for (let i = selectionsLength - 1; i >= selectionRectsLength; i--) {
+@@ -633,6 +606,133 @@
+     cursorsContainer.removeChild(selection);
+     selections.pop();
+   }
++
++  positionCaret(
++    editor,
++    cursorsContainer,
++    nextSelection,
++    focusNode,
++    containerRect,
++    theme,
++  );
++}
++
++type CaretRect = Pick<DOMRect, 'height' | 'left' | 'top'>;
++
++/**
++ * Places the caret at the focus point of the selection. It is positioned from
++ * the focus point itself rather than from the selection rects: with mixed font
++ * sizes the last rect in reading order needn't hold the focus, and the focus
++ * of a backward selection is at its start.
++ */
++function positionCaret(
++  editor: LexicalEditor,
++  cursorsContainer: HTMLElement,
++  selection: CursorSelection,
++  focusNode: LexicalNode,
++  containerRect: DOMRect,
++  theme: {cursor?: string},
++): void {
++  const {caret, color, focus} = selection;
++  const caretRect = editor
++    .getEditorState()
++    .read(() => $getCaretRect(editor, focusNode, focus.offset), {editor});
++
++  if (caretRect === null) {
++    caret.remove();
++    return;
++  }
++
++  setDOMStyleObject(caret.style, {
++    'background-color': theme.cursor ? '' : color,
++    bottom: '',
++    height: `${caretRect.height || 16}px`,
++    left: `${caretRect.left - containerRect.left}px`,
++    'pointer-events': 'none',
++    position: 'absolute',
++    right: '',
++    top: `${caretRect.top - containerRect.top}px`,
++    width: '1px',
++    'z-index': '10',
++  });
++
++  if (caret.parentNode !== cursorsContainer) {
++    cursorsContainer.appendChild(caret);
++  }
++}
++
++/**
++ * The rect of a caret at the given selection point. A collapsed DOM range at
++ * an element point has no geometry, so it resolves to the edge of the
++ * adjacent child instead.
++ */
++function $getCaretRect(
++  editor: LexicalEditor,
++  node: LexicalNode,
++  offset: number,
++): CaretRect | null {
++  if ($isTextNode(node)) {
++    const rect = getCollapsedRangeRect(editor, node, offset);
++    if (rect !== null) {
++      return rect;
++    }
++  }
++  if (!$isElementNode(node)) {
++    return $getCaretRectAtNodeEdge(editor, node, offset > 0);
++  }
++  const before = offset > 0 ? node.getChildAtIndex(offset - 1) : null;
++  const after = node.getChildAtIndex(offset);
++  // A caret after a line break is at the start of the next line.
++  if (before !== null && (after === null || !$isLineBreakNode(before))) {
++    return $getCaretRectAtNodeEdge(editor, before, true);
++  }
++  if (after !== null) {
++    return $getCaretRectAtNodeEdge(editor, after, false);
++  }
++  return getCollapsedRangeRect(editor, node, 0);
++}
++
++function $getCaretRectAtNodeEdge(
++  editor: LexicalEditor,
++  node: LexicalNode,
++  atEnd: boolean,
++): CaretRect | null {
++  if ($isElementNode(node)) {
++    const child = atEnd ? node.getLastChild() : node.getFirstChild();
++    return child === null
++      ? getCollapsedRangeRect(editor, node, 0)
++      : $getCaretRectAtNodeEdge(editor, child, atEnd);
++  }
++  if ($isTextNode(node)) {
++    const rect = getCollapsedRangeRect(
++      editor,
++      node,
++      atEnd ? node.getTextContentSize() : 0,
++    );
++    if (rect !== null) {
++      return rect;
++    }
++  }
++  const element = editor.getElementByKey(node.getKey());
++  if (element === null) {
++    return null;
++  }
++  const {height, left, right, top} = element.getBoundingClientRect();
++  return {height, left: atEnd ? right : left, top};
++}
++
++function getCollapsedRangeRect(
++  editor: LexicalEditor,
++  node: LexicalNode,
++  offset: number,
++): CaretRect | null {
++  const range = createDOMRange(editor, node, offset, node, offset);
++  if (range === null) {
++    return null;
++  }
++  // An empty element's range covers its <br> placeholder (see createDOMRange).
++  const {height, left, top} = range.getBoundingClientRect();
++  return height === 0 ? null : {height, left, top};
+ }
+ 
+ type AnyCollabNode =
+--- a/packages/lexical-yjs/src/__tests__/browser/SyncCursorsCaretPosition.test.ts
++++ b/packages/lexical-yjs/src/__tests__/browser/SyncCursorsCaretPosition.test.ts
+@@ -0,0 +1,292 @@
++/**
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ *
++ */
++
++import type {AnyBinding} from '../../Bindings';
++
++import {
++  buildEditorFromExtensions,
++  type LexicalEditorWithDispose,
++} from '@lexical/extension';
++import {
++  createBinding,
++  createBindingV2__EXPERIMENTAL,
++  type Provider,
++  type ProviderAwareness,
++  syncCursorPositions,
++  type UserState,
++} from '@lexical/yjs';
++import {
++  $createParagraphNode,
++  $createRangeSelection,
++  $createTextNode,
++  $getRoot,
++  $getSelection,
++  $isElementNode,
++  $setSelection,
++  defineExtension,
++  type ElementNode,
++  type PointType,
++} from 'lexical';
++import {afterEach, assert, describe, expect, test} from 'vitest';
++import {Doc} from 'yjs';
++
++import {syncLexicalSelectionToYjs} from '../../SyncCursors';
++import {$updateYFragment} from '../../SyncV2';
++
++const REMOTE_CLIENT_ID = 4242;
++
++type PointSpec = [childIndex: number | null, offset: number];
++
++describe('remote caret over mixed-size text', () => {
++  const cleanups: (() => void)[] = [];
++  afterEach(() => {
++    let cleanup: undefined | (() => void);
++    while ((cleanup = cleanups.pop())) {
++      cleanup();
++    }
++  });
++
++  function mount(version: 'v1' | 'v2'): {
++    binding: AnyBinding;
++    editor: LexicalEditorWithDispose;
++  } {
++    const rootElement = document.createElement('div');
++    rootElement.contentEditable = 'true';
++    rootElement.style.width = '600px';
++    rootElement.style.font = '16px/1.5 sans-serif';
++    // Like the React plugin's container: a static div whose offsetParent is
++    // the containing block of the absolutely positioned carets.
++    const cursorsContainer = document.createElement('div');
++    const wrapper = document.createElement('div');
++    wrapper.style.position = 'relative';
++    wrapper.append(rootElement, cursorsContainer);
++    document.body.append(wrapper);
++
++    const editor = buildEditorFromExtensions(
++      defineExtension({
++        $initialEditorState: null,
++        name: '[cursor-caret-browser]',
++      }),
++    );
++    cleanups.push(() => {
++      editor.dispose();
++      wrapper.remove();
++    });
++    editor.setRootElement(rootElement);
++    editor.update(
++      () => {
++        $getRoot()
++          .clear()
++          .append(
++            $createParagraphNode().append(
++              $createTextNode('Big ').setStyle('font-size: 32px'),
++              $createTextNode('small').setStyle('font-size: 10px'),
++              $createTextNode(' big').setStyle('font-size: 32px'),
++              $createTextNode(' tiny').setStyle('font-size: 8px'),
++            ),
++            $createParagraphNode().append($createTextNode('next')),
++          );
++      },
++      {discrete: true},
++    );
++
++    const doc = new Doc();
++    const docMap = new Map<string, Doc>([['cursor-caret-browser', doc]]);
++    let binding: AnyBinding;
++    if (version === 'v1') {
++      const bindingV1 = createBinding(
++        editor,
++        null as unknown as Provider,
++        'cursor-caret-browser',
++        doc,
++        docMap,
++      );
++      editor.read(() => {
++        doc.transact(() => {
++          bindingV1.root.syncChildrenFromLexical(
++            bindingV1,
++            $getRoot(),
++            null,
++            null,
++            null,
++          );
++        });
++      });
++      binding = bindingV1;
++    } else {
++      const bindingV2 = createBindingV2__EXPERIMENTAL(
++        editor,
++        'cursor-caret-browser',
++        doc,
++        docMap,
++      );
++      editor.read(() => {
++        doc.transact(() => {
++          $updateYFragment(
++            doc,
++            bindingV2.root,
++            $getRoot(),
++            bindingV2,
++            new Set(['root']),
++          );
++        });
++      });
++      binding = bindingV2;
++    }
++    binding.cursorsContainer = cursorsContainer;
++    return {binding, editor};
++  }
++
++  function $setPoint(
++    point: PointType,
++    paragraph: ElementNode,
++    [childIndex, offset]: PointSpec,
++  ) {
++    if (childIndex === null) {
++      point.set(paragraph.getKey(), offset, 'element');
++    } else {
++      point.set(
++        paragraph.getChildAtIndex(childIndex)!.getKey(),
++        offset,
++        'text',
++      );
++    }
++  }
++
++  function syncRemoteSelection(
++    binding: AnyBinding,
++    editor: LexicalEditorWithDispose,
++    anchor: [paragraphIndex: number, ...PointSpec],
++    focus: [paragraphIndex: number, ...PointSpec],
++    selectionHighlight: boolean,
++  ): HTMLElement {
++    let localState: UserState = {
++      anchorPos: null,
++      awarenessData: {},
++      color: 'rgb(255, 0, 0)',
++      focusPos: null,
++      focusing: true,
++      name: 'peer',
++    };
++    const provider = {
++      awareness: {
++        getLocalState: () => localState,
++        setLocalState: (state: UserState | null) => {
++          assert(state !== null);
++          localState = state;
++        },
++      } as unknown as ProviderAwareness,
++    } as unknown as Provider;
++
++    editor.update(
++      () => {
++        const paragraphs = $getRoot().getChildren();
++        const selection = $createRangeSelection();
++        const [anchorParagraph, ...anchorPoint] = anchor;
++        const [focusParagraph, ...focusPoint] = focus;
++        const anchorElement = paragraphs[anchorParagraph];
++        const focusElement = paragraphs[focusParagraph];
++        assert($isElementNode(anchorElement) && $isElementNode(focusElement));
++        $setPoint(selection.anchor, anchorElement, anchorPoint);
++        $setPoint(selection.focus, focusElement, focusPoint);
++        $setSelection(selection);
++      },
++      {discrete: true},
++    );
++    editor.read(() => {
++      syncLexicalSelectionToYjs(binding, provider, null, $getSelection());
++    });
++    syncCursorPositions(binding, provider, {
++      getAwarenessStates: () =>
++        new Map<number, UserState>([[REMOTE_CLIENT_ID, localState]]),
++      selectionHighlight,
++    });
++    const cursor = binding.cursors.get(REMOTE_CLIENT_ID);
++    assert(cursor !== undefined && cursor.selection !== null);
++    const caret = cursor.selection.caret;
++    expect(caret.isConnected).toBe(true);
++    return caret;
++  }
++
++  function textRect(
++    editor: LexicalEditorWithDispose,
++    paragraphIndex: number,
++    childIndex: number,
++  ): DOMRect {
++    const paragraph = editor.getRootElement()!.children[paragraphIndex];
++    return paragraph.children[childIndex].getBoundingClientRect();
++  }
++
++  function expectCaretAt(caret: HTMLElement, x: number, text: DOMRect) {
++    const caretRect = caret.getBoundingClientRect();
++    expect(caretRect.left).toBeCloseTo(x, 0);
++    // Vertically next to the adjacent text.
++    const centerY = (caretRect.top + caretRect.bottom) / 2;
++    expect(centerY).toBeGreaterThanOrEqual(text.top);
++    expect(centerY).toBeLessThanOrEqual(text.bottom);
++  }
++
++  describe.each([
++    ['legacy overlay', 'v1', false],
++    ['CSS highlight', 'v1', true],
++    ['legacy overlay', 'v2', false],
++    ['CSS highlight', 'v2', true],
++  ] as const)('%s (%s)', (_name, version, selectionHighlight) => {
++    test('focus at the end of the paragraph', () => {
++      const {binding, editor} = mount(version);
++      const caret = syncRemoteSelection(
++        binding,
++        editor,
++        [0, 0, 1],
++        [0, null, 4],
++        selectionHighlight,
++      );
++      const last = textRect(editor, 0, 3);
++      expectCaretAt(caret, last.right, last);
++    });
++
++    test('focus inside text that is followed by larger text', () => {
++      const {binding, editor} = mount(version);
++      const caret = syncRemoteSelection(
++        binding,
++        editor,
++        [0, 0, 1],
++        [0, 1, 5],
++        selectionHighlight,
++      );
++      const small = textRect(editor, 0, 1);
++      expectCaretAt(caret, small.right, small);
++    });
++
++    test('focus at the start of a backward selection', () => {
++      const {binding, editor} = mount(version);
++      const caret = syncRemoteSelection(
++        binding,
++        editor,
++        [0, 3, 3],
++        [0, 1, 0],
++        selectionHighlight,
++      );
++      const small = textRect(editor, 0, 1);
++      expectCaretAt(caret, small.left, small);
++    });
++
++    test('focus at the start of the next paragraph', () => {
++      const {binding, editor} = mount(version);
++      const caret = syncRemoteSelection(
++        binding,
++        editor,
++        [0, 2, 1],
++        [1, null, 0],
++        selectionHighlight,
++      );
++      const next = textRect(editor, 1, 0);
++      expectCaretAt(caret, next.left, next);
++    });
++  });
++});

@@ -1,0 +1,297 @@
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/contexts.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/contexts.rs
+@@ -16,6 +16,9 @@
+ /// Per-viewport selection state used by the render loop.
+ pub(crate) struct SelectionContext {
+     pub ranges: Vec<Range<usize>>,
++    /// `(start_line, start_col, end_line, end_col)`: lines inclusive,
++    /// columns half-open — the cursor sits at `end_col` (extending right)
++    /// or `start_col` (extending left), outside the copied text.
+     pub block_rects: Vec<(usize, usize, usize, usize)>,
+     pub cursor_positions: Vec<usize>,
+     pub primary_cursor_position: usize,
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs
+@@ -879,20 +879,27 @@
+             )
+         {
+             let row_len = line_content.trim_end_matches(['\r', '\n']).len();
+-            let overlap = selection
++            // Each rect's span past the row's content, as half-open column
++            // ranges. Painted per rect so the gap between two blocks stays
++            // unselected.
++            let mut tails: Vec<(usize, usize)> = selection
+                 .block_rects
+                 .iter()
+-                .filter(|(start_line, _, end_line, end_col)| {
+-                    *start_line <= gutter_num && gutter_num <= *end_line && *end_col >= row_len
++                .filter(|(start_line, _, end_line, _)| {
++                    *start_line <= gutter_num && gutter_num <= *end_line
+                 })
+                 .map(|(_, start_col, _, end_col)| ((*start_col).max(row_len), *end_col))
+-                .fold(None::<(usize, usize)>, |acc, (s, e)| match acc {
+-                    Some((as_, ae)) => Some((as_.min(s), ae.max(e))),
+-                    None => Some((s, e)),
+-                });
+-            if let Some((sel_start, sel_end)) = overlap {
+-                let content_cols = render_area.width.saturating_sub(gutter_width as u16) as usize;
+-                let gap = (sel_start - row_len).min(content_cols.saturating_sub(rendered_cols));
++                .filter(|(start, end)| start < end)
++                .collect();
++            tails.sort_unstable();
++            let content_cols = render_area.width.saturating_sub(gutter_width as u16) as usize;
++            let mut painted_to = row_len;
++            for (start, end) in tails {
++                let start = start.max(painted_to);
++                if start >= end {
++                    continue;
++                }
++                let gap = (start - painted_to).min(content_cols.saturating_sub(rendered_cols));
+                 if gap > 0 {
+                     push_span_with_map(
+                         &mut line_spans,
+@@ -903,9 +910,7 @@
+                     );
+                     rendered_cols += gap;
+                 }
+-                // Match the per-cell sweep: block columns are inclusive.
+-                let sel_len =
+-                    (sel_end + 1 - sel_start).min(content_cols.saturating_sub(rendered_cols));
++                let sel_len = (end - start).min(content_cols.saturating_sub(rendered_cols));
+                 if sel_len > 0 {
+                     push_span_with_map(
+                         &mut line_spans,
+@@ -916,6 +921,7 @@
+                     );
+                     rendered_cols += sel_len;
+                 }
++                painted_to = end;
+             }
+         }
+ 
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs
+@@ -10,7 +10,9 @@
+ //!   anything from there with `start <= bp` is a candidate.
+ //! * **Block (rectangular) selections** (`SelectionContext::block_rects`)
+ //!   — entries are `(start_line, start_col, end_line, end_col)` with
+-//!   columns in per-line byte indices. Sorted by `start_line`. We
++//!   columns in per-line byte indices; lines are inclusive, columns are
++//!   half-open (`start_col..end_col`, the same span a block copy takes).
++//!   Sorted by `start_line`. We
+ //!   maintain an active set of rects whose `[start_line, end_line]`
+ //!   includes the current visible line, refreshed once per row as
+ //!   `gutter_num` advances; each cell tests its own byte column in the
+@@ -140,7 +142,7 @@
+         let block = line_column.is_some_and(|col| {
+             self.active_block.iter().any(|&i| {
+                 let (_, start_col, _, end_col) = self.blocks[i];
+-                col >= start_col && col <= end_col
++                (start_col..end_col).contains(&col)
+             })
+         });
+         linear || block
+--- a/crates/fresh-editor/tests/block_selection_highlight_matches_copy.rs
++++ b/crates/fresh-editor/tests/block_selection_highlight_matches_copy.rs
+@@ -0,0 +1,201 @@
++//! A block selection's rectangle is half-open in columns: the highlight covers
++//! exactly the text a block copy takes, and once the block is at least one
++//! column wide the cursor sits outside it — on the first cell past the
++//! rectangle when extended rightward, on its left edge when extended leftward.
++//! A zero-width block (Alt+Shift+Down only) paints nothing.
++
++use crate::common::harness::EditorTestHarness;
++use crossterm::event::{KeyCode, KeyModifiers};
++use fresh::config::{Config, VirtualSpaceMode};
++use fresh::model::cursor::Cursor;
++
++fn harness(mode: VirtualSpaceMode, text: &str) -> EditorTestHarness {
++    let mut config = Config::default();
++    config.editor.virtual_space = mode;
++    config.editor.tab_size = 4;
++    let mut h = EditorTestHarness::with_config(80, 24, config).unwrap();
++    h.load_buffer_from_text(text).unwrap();
++    h.editor_mut().set_clipboard_for_test(String::new());
++    h
++}
++
++fn right(h: &mut EditorTestHarness, n: usize) {
++    for _ in 0..n {
++        h.send_key(KeyCode::Right, KeyModifiers::NONE).unwrap();
++    }
++}
++
++fn block(h: &mut EditorTestHarness, keys: &[KeyCode]) {
++    for key in keys {
++        h.send_key(*key, KeyModifiers::ALT | KeyModifiers::SHIFT)
++            .unwrap();
++    }
++    h.render().unwrap();
++}
++
++fn add_cursor(h: &mut EditorTestHarness, byte: usize) {
++    h.editor_mut().active_cursors_mut().add(Cursor::new(byte));
++}
++
++fn copy(h: &mut EditorTestHarness) -> String {
++    h.send_key(KeyCode::Char('c'), KeyModifiers::CONTROL)
++        .unwrap();
++    h.editor_mut().clipboard_content_for_test()
++}
++
++/// Columns (relative to the text origin) of `row` painted with the
++/// selection background.
++fn selected(h: &EditorTestHarness, origin: (u16, u16), row: u16) -> Vec<u16> {
++    let bg = h.editor().theme().selection_bg;
++    (origin.0..origin.0 + 20)
++        .filter(|&x| {
++            h.get_cell_style(x, origin.1 + row)
++                .is_some_and(|s| s.bg == Some(bg))
++        })
++        .map(|x| x - origin.0)
++        .collect()
++}
++
++#[test]
++fn rightward_block_highlights_what_it_copies_and_cursor_sits_past_it() {
++    let mut h = harness(VirtualSpaceMode::Off, "abc\ndef\nghi");
++    let origin = h.find_text_on_screen("abc").unwrap();
++    block(
++        &mut h,
++        &[KeyCode::Down, KeyCode::Down, KeyCode::Right, KeyCode::Right],
++    );
++
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![0, 1],
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    assert_eq!(h.screen_cursor_position(), (origin.0 + 2, origin.1 + 2));
++    assert_eq!(copy(&mut h), "ab\nde\ngh");
++}
++
++#[test]
++fn leftward_block_cursor_sits_on_its_left_edge() {
++    let mut h = harness(VirtualSpaceMode::Off, "abc\ndef\nghi");
++    let origin = h.find_text_on_screen("abc").unwrap();
++    right(&mut h, 2);
++    block(&mut h, &[KeyCode::Down, KeyCode::Down, KeyCode::Left]);
++
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![1],
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    assert_eq!(h.screen_cursor_position(), (origin.0 + 1, origin.1 + 2));
++    assert_eq!(copy(&mut h), "b\ne\nh");
++}
++
++#[test]
++fn zero_width_block_paints_nothing_and_still_copies_its_lines() {
++    let mut h = harness(VirtualSpaceMode::Off, "abc\ndef\nghi");
++    let origin = h.find_text_on_screen("abc").unwrap();
++    right(&mut h, 1);
++    block(&mut h, &[KeyCode::Down, KeyCode::Down]);
++
++    for row in 0..3 {
++        assert!(
++            selected(&h, origin, row).is_empty(),
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    assert_eq!(h.screen_cursor_position(), (origin.0 + 1, origin.1 + 2));
++    assert_eq!(copy(&mut h), "\n\n");
++}
++
++#[test]
++fn leading_tab_is_covered_wholly_and_highlight_stops_before_cursor() {
++    let mut h = harness(VirtualSpaceMode::Off, &"\tabcdefgh\n".repeat(3));
++    block(
++        &mut h,
++        &[
++            KeyCode::Down,
++            KeyCode::Down,
++            KeyCode::Right,
++            KeyCode::Right,
++            KeyCode::Right,
++        ],
++    );
++
++    let (cursor_x, cursor_y) = h.screen_cursor_position();
++    let origin = (cursor_x - 4 - 2, cursor_y - 2);
++    assert_eq!(h.get_cell(cursor_x, cursor_y).as_deref(), Some("c"));
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![0, 1, 2, 3, 4, 5],
++            "the tab's four cells plus `ab`, row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    assert_eq!(copy(&mut h), "\tab\n\tab\n\tab");
++}
++
++#[test]
++fn virtual_one_column_block_paints_one_cell_past_a_short_line() {
++    let mut h = harness(VirtualSpaceMode::Block, "aaaa\nbb\ncccc");
++    let origin = h.find_text_on_screen("aaaa").unwrap();
++    right(&mut h, 2);
++    block(&mut h, &[KeyCode::Down, KeyCode::Down, KeyCode::Right]);
++
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![2],
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    assert_eq!(copy(&mut h), "a\n \nc");
++}
++
++#[test]
++fn virtual_tails_of_several_blocks_cover_only_their_own_columns() {
++    let mut h = harness(VirtualSpaceMode::Block, "abcdef\nab\nabcdef");
++    let origin = h.find_text_on_screen("abcdef").unwrap();
++    add_cursor(&mut h, 4);
++    block(&mut h, &[KeyCode::Down, KeyCode::Down, KeyCode::Right]);
++
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![0, 4],
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    let copied = copy(&mut h);
++    assert!(copied.contains("a\na\na"), "{copied:?}");
++    assert!(copied.contains("e\n \ne"), "{copied:?}");
++}
++
++#[test]
++fn zero_width_block_beside_another_keeps_its_text_in_the_copy() {
++    let mut h = harness(VirtualSpaceMode::Off, "abc\nabc\nabc");
++    let origin = h.find_text_on_screen("abc").unwrap();
++    add_cursor(&mut h, 2);
++    // The block at column 0 cannot move left, so it stays zero-width.
++    block(&mut h, &[KeyCode::Down, KeyCode::Down, KeyCode::Left]);
++
++    for row in 0..3 {
++        assert_eq!(
++            selected(&h, origin, row),
++            vec![1],
++            "row {row}\n{}",
++            h.screen_to_string()
++        );
++    }
++    let copied = copy(&mut h);
++    assert!(copied.contains("b\nb\nb"), "{copied:?}");
++}

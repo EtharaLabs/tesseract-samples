@@ -1,0 +1,15 @@
+{
+ "added": [
+  "crates/egui_extras/tests/clip_sizing_pass.rs"
+ ],
+ "changed": true,
+ "debug_leftovers": [],
+ "deleted": [],
+ "edited_existing_tests": [],
+ "edited_manifests": [],
+ "integrity_violations": [],
+ "modified": [
+  "crates/egui_extras/src/layout.rs",
+  "crates/egui_extras/src/table.rs"
+ ]
+}
