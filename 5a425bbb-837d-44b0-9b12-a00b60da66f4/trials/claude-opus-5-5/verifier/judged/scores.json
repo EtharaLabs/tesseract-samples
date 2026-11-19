@@ -2,19 +2,80 @@
  "outcome": "scored",
  "model": "claude-sonnet-5",
  "trials": 3,
- "skipped": [
-  "J01",
-  "J02",
-  "J03",
-  "J04",
-  "J05",
-  "J06",
-  "J08",
-  "J11"
- ],
+ "skipped": [],
  "items": [
   {
+   "id": "J01",
+   "status": "scored",
+   "score": 1,
+   "votes": [
+    "pass",
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "id": "J02",
+   "status": "scored",
+   "score": 1,
+   "votes": [
+    "pass",
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "id": "J03",
+   "status": "scored",
+   "score": 1,
+   "votes": [
+    "pass",
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "id": "J04",
+   "status": "scored",
+   "score": 1,
+   "votes": [
+    "pass",
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "id": "J05",
+   "status": "scored",
+   "score": 0,
+   "votes": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  {
+   "id": "J06",
+   "status": "scored",
+   "score": 0,
+   "votes": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  {
    "id": "J07",
+   "status": "scored",
+   "score": 0,
+   "votes": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  {
+   "id": "J08",
    "status": "scored",
    "score": 0,
    "votes": [
@@ -29,6 +90,16 @@
    "score": 0,
    "votes": [
     "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  {
+   "id": "J11",
+   "status": "scored",
+   "score": 0,
+   "votes": [
+    "pass",
     "fail",
     "fail"
    ]

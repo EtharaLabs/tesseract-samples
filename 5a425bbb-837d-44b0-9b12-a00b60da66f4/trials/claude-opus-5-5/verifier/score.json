@@ -96,7 +96,7 @@
   "Z02-integrity": 1,
   "Z03-untampered": 1,
   "Z04-results-complete": 1,
-  "Z05-trajectory-present": 0
+  "Z05-trajectory-present": 1
  },
  "stage": 1
 }
