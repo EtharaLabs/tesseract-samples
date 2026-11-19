@@ -1,0 +1,27 @@
+--- a/rewardkit/judges.py
++++ b/rewardkit/judges.py
+@@ -90,9 +90,9 @@
+     lines.append("")
+     lines.append("Respond with a JSON object. Example:")
+     if len(criteria) == 1:
+-        example: dict[str, Any] = {"score": 1, "reasoning": "..."}
++        example: dict[str, Any] = {"reasoning": "...", "score": 1}
+     else:
+-        example = {c.name: {"score": 1, "reasoning": "..."} for c in criteria}
++        example = {c.name: {"reasoning": "...", "score": 1} for c in criteria}
+     lines.append(json.dumps(example, indent=2))
+     return "\n".join(lines)
+ 
+@@ -101,10 +101,10 @@
+     return {
+         "type": "object",
+         "properties": {
+-            "score": c.output_format.json_schema(),
+             "reasoning": {"type": "string"},
++            "score": c.output_format.json_schema(),
+         },
+-        "required": ["score", "reasoning"],
++        "required": ["reasoning", "score"],
+         "additionalProperties": False,
+     }
+ 

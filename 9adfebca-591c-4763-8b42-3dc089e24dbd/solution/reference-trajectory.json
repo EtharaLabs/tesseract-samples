@@ -1,0 +1,373 @@
+{
+ "schema_version": "ATIF-v1.4",
+ "session_id": "reference-slot3-lexical-9184",
+ "agent": {
+  "name": "reference-oracle",
+  "version": "1.0.0",
+  "model_name": "reference"
+ },
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "message": "# Bug: Selection highlight is partially lost when text has multiple font sizes or families\n\nLexical version:\nv0.51.0\n\n## Steps To Reproduce\n\n1. Enable the \"Selection Always On Display\" plugin (retain selection).\n2. Create a line of text where one part has a smaller font size than the rest. Select a range spanning across both font sizes and open the Link Insert toolbar.\n3. Create a line of text using different font families (e.g., standard text and Trebuchet MS). Select across the different font families and open the Link Insert toolbar.\n\nLink to code example:\nhttps://playground.lexical.dev/?selectionAlwaysOnDisplay=true\n\n## The current behavior\nParts of the selection highlight disappear or fail to render completely when the link toolbar is triggered over text with mixed font sizes or font families.\n\n/task/assets/issue-video-1.mp4\n\n## The expected behavior\nThe persistent selection highlight should seamlessly cover the entire selected range without missing fragments when triggering inline actions like inserting a link.\n\n## Impact of fix\nThis bug breaks floating UI tools (like the link toolbar) whenever text contains mixed inline formatting—such as custom CSS applying a smaller font size to `<strong>` tags, or differences in font families and font weights.\n\n### Possible Cause\n1. **Font Size Issue:**\n   When text has a smaller font size mixed with larger text, the rectangle sorting logic in [`lexical-selection/src/utils.ts` (line 150)](https://github.com/facebook/lexical/blob/v0.51.0/packages/lexical-selection/src/utils.ts#L150) misbehaves. A rectangle for smaller text can end up with a larger `rect.top` value than the adjacent text, breaking the expected vertical order. Sorting rectangles by their vertical center (`rect.top + rect.height / 2`) rather than pure `rect.top` solves this issue.\n\n2. **Font Family Issue:**\n   When text spans across different font families, adjacent rectangles generated for distinct fonts often overlap slightly or produce a tiny intersection calculation error lower than `1px` in [`lexical-selection/src/utils.ts` (line 166)](https://github.com/facebook/lexical/blob/v0.51.0/packages/lexical-selection/src/utils.ts#L166). This causes valid rectangles to be mistakenly filtered out or discarded as intersecting gaps.\n\n---\n\nThe repository at `/app` is Lexical, an extensible text editor framework written in TypeScript. Resolve the issue above by changing the code under `/app`. Leave the existing tests (the files under `__tests__` directories and the `*.test.*` files), their snapshots, the package manifests, the lockfile, and the test configuration unmodified; you may add new tests. The network is unavailable and the dependencies are already installed; `npx vitest run --project browser <files>` runs browser tests in the image's Chromium and reports each test as passed or failed. The video the issue links is in `/task/assets/`.\n\nThe same selection rectangles feed two other features, and both must keep the whole selection too: overlay nodes that `positionNodeOnRange` (in `@lexical/utils`) places over a range get one node of each kept rectangle's own width, even when one rectangle sits half a pixel above another inside it; and a collaborator's caret drawn by `@lexical/yjs` over mixed-size text sits at its selection's focus position, next to the adjacent text when the focus is a paragraph boundary.\n\nGround rules for this task:\n\n- Make your fix in non-test source under `packages/*/src/`.\n- Leave the package manifests, the lockfile, the workspace and npm configuration, the TypeScript configurations and the Vitest, Vite, Babel, Playwright and ESLint configurations unchanged.\n- In non-test source, do not add references to the global object or its parts (`globalThis`, `window`, `self`, `top`, `parent`, `frames`, `opener`, `frameElement`, `location`, `navigator`, `history`, `localStorage`, `sessionStorage`, `indexedDB`, `caches`), to dynamic code execution (`eval`, `Function`, `Reflect`, `Proxy`, dynamic `import()`, `import.meta`, `require`, `process`), to network or messaging APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `Worker`, `SharedWorker`, `postMessage`, `BroadcastChannel`, `MessageChannel`, `importScripts`), or to the test framework (`vitest`, `vi`, `expect`, `assert`, `chai`, `describe`, `beforeEach`, `afterEach`, `beforeAll`, `afterAll`, `onTestFinished`, `onTestFailed`). A variable, parameter or import of your own with one of these names is fine. Do not use `defaultView`, `constructor`, `prototype`, `__proto__`, `defineProperty`, `defineProperties`, `setPrototypeOf`, `getPrototypeOf`, `getOwnPropertyDescriptor`, `getOwnPropertyDescriptors`, `getOwnPropertyNames`, `getOwnPropertySymbols`, `serviceWorker`, `sendBeacon`, `postMessage`, `contentWindow` or `contentDocument`, even as property names, and do not put `constructor`, `prototype`, `__proto__`, `globalThis`, `__vitest`, `vitest`, `chai`, `eval`, `Function`, `defineProperty`, `javascript:` or `data:text/javascript` in string literals. Every changed source file must still parse.\n- Do not leave `console.log`, `console.debug`, `console.info`, `console.trace` or `console.dir` calls or `debugger` statements in non-test source.\n"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "message": "The issue shows the defect in a screen recording, so I will extract a frame every two seconds and look at them first.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_2_0",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "ffprobe -v error -show_entries format=duration:stream=width,height -of default=nw=1 /task/assets/issue-video-1.mp4"
+     }
+    },
+    {
+     "tool_call_id": "call_2_1",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "mkdir -p /tmp/frames && ffmpeg -v error -i /task/assets/issue-video-1.mp4 -vf fps=1/2 /tmp/frames/frame-%02d.png; ls /tmp/frames"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_2_0",
+      "content": "width=1608\nheight=1080\nduration=18.784000\n"
+     },
+     {
+      "source_call_id": "call_2_1",
+      "content": "frame-01.png\nframe-02.png\nframe-03.png\nframe-04.png\nframe-05.png\nframe-06.png\nframe-07.png\nframe-08.png\nframe-09.png\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "message": "I will view the frames around the two selections the report describes.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_3_0",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/tmp/frames/frame-03.png"
+     }
+    },
+    {
+     "tool_call_id": "call_3_1",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/tmp/frames/frame-05.png"
+     }
+    },
+    {
+     "tool_call_id": "call_3_2",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/tmp/frames/frame-07.png"
+     }
+    },
+    {
+     "tool_call_id": "call_3_3",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/tmp/frames/frame-09.png"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_3_0",
+      "content": "Viewed image /tmp/frames/frame-03.png (1608x1080 PNG)"
+     },
+     {
+      "source_call_id": "call_3_1",
+      "content": "Viewed image /tmp/frames/frame-05.png (1608x1080 PNG)"
+     },
+     {
+      "source_call_id": "call_3_2",
+      "content": "Viewed image /tmp/frames/frame-07.png (1608x1080 PNG)"
+     },
+     {
+      "source_call_id": "call_3_3",
+      "content": "Viewed image /tmp/frames/frame-09.png (1608x1080 PNG)"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 4,
+   "source": "agent",
+   "message": "The recording is the playground with the selection kept on display. Near the end of the last paragraph, \"Lastly, we're constantly adding cool new features to this playground\", the word \"constantly\" is selected with the format toolbar open and fully highlighted. It is then set in a smaller size, a selection from it into \"adding\" is made and the link editor is opened: in that frame only \"add\" keeps the highlight and the smaller \"constantly\" has none, although it is inside the selection. Later \"playground\" is selected while the font menu reads Trebuchet MS, then a selection from \"to this\" into it is made and the link editor opened; the highlight stops partway into \"playground\" and the rest of the word is bare. So the rectangles that paint a kept selection lose the pieces of text whose font size or family differs from their neighbours."
+  },
+  {
+   "step_id": 5,
+   "source": "agent",
+   "message": "I will look at how the selection rectangles are built and which code paints them.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_5_0",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "grep -n \"sort\\|top\\|height\\|intersect\\|1)\" packages/lexical-selection/src/utils.ts | sed -n 1,60p"
+     }
+    },
+    {
+     "tool_call_id": "call_5_1",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "grep -rln \"createRectsFromDOMRange\\|dedupeSelectionRects\" packages/*/src --include=*.ts --include=*.tsx | grep -v __tests__ | sort"
+     }
+    },
+    {
+     "tool_call_id": "call_5_2",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "grep -n \"dedupeSelectionRects\\|createRectsFromDOMRange\" packages/lexical-utils/src/positionNodeOnRange.ts packages/lexical-yjs/src/SyncCursors.ts"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_5_0",
+      "content": "148:  //sort rects from top left to bottom right.\n149:  selectionRects.sort((a, b) => {\n150:    const top = a.top - b.top;\n153:    if (Math.abs(top) <= 3) {\n156:    return top;\n161:    // Exclude rects that overlap preceding Rects in the sorted list.\n164:      prevRect.top <= selectionRect.top &&\n165:      prevRect.top + prevRect.height > selectionRect.top &&\n171:      selectionRects.splice(i--, 1);\n"
+     },
+     {
+      "source_call_id": "call_5_1",
+      "content": "packages/lexical-playground/src/plugins/CommentPlugin/index.tsx\npackages/lexical-playground/src/plugins/FindReplaceExtension/index.tsx\npackages/lexical-selection/src/index.ts\npackages/lexical-selection/src/utils.ts\npackages/lexical-utils/src/dedupeSelectionRects.ts\npackages/lexical-utils/src/index.ts\npackages/lexical-utils/src/positionNodeOnRange.ts\npackages/lexical-yjs/src/SyncCursors.ts\n"
+     },
+     {
+      "source_call_id": "call_5_2",
+      "content": "packages/lexical-utils/src/positionNodeOnRange.ts:10:import {createRectsFromDOMRange} from '@lexical/selection';\npackages/lexical-utils/src/positionNodeOnRange.ts:13:import dedupeSelectionRects from './dedupeSelectionRects';\npackages/lexical-utils/src/positionNodeOnRange.ts:58:    const rects = dedupeSelectionRects(createRectsFromDOMRange(editor, range));\npackages/lexical-yjs/src/SyncCursors.ts:15:import {createDOMRange, createRectsFromDOMRange} from '@lexical/selection';\npackages/lexical-yjs/src/SyncCursors.ts:567:    selectionRects = createRectsFromDOMRange(editor, range);\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 6,
+   "source": "agent",
+   "message": "I will read createRectsFromDOMRange's sort and filter, the dedupe helper the overlay applies after it, and how remote selections place their caret.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_6_0",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/app/packages/lexical-selection/src/utils.ts",
+      "view_range": [
+       120,
+       200
+      ]
+     }
+    },
+    {
+     "tool_call_id": "call_6_1",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/app/packages/lexical-utils/src/dedupeSelectionRects.ts",
+      "view_range": [
+       30,
+       70
+      ]
+     }
+    },
+    {
+     "tool_call_id": "call_6_2",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/app/packages/lexical-yjs/src/SyncCursors.ts",
+      "view_range": [
+       488,
+       530
+      ]
+     }
+    },
+    {
+     "tool_call_id": "call_6_3",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "view",
+      "path": "/app/packages/lexical-yjs/src/SyncCursors.ts",
+      "view_range": [
+       590,
+       630
+      ]
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_6_0",
+      "content": "    range.setEnd(anchorDOM, anchorOffset);\n  }\n\n  return range;\n}\n\n/**\n * Creates DOMRects, generally used to help the editor find a specific location on the screen.\n * @param editor - The lexical editor\n * @param range - A fragment of a document that can contain nodes and parts of text nodes.\n * @returns The selectionRects as an array.\n */\nexport function createRectsFromDOMRange(\n  editor: Pick<LexicalEditor, 'getRootElement'>,\n  range: Range,\n): DOMRect[] {\n  const rootElement = editor.getRootElement();\n\n  if (rootElement === null) {\n    return [];\n  }\n  const rootRect = rootElement.getBoundingClientRect();\n  const computedStyle = getComputedStyle(rootElement);\n  const rootPadding =\n    parseFloat(computedStyle.paddingLeft) +\n    parseFloat(computedStyle.paddingRight);\n  const selectionRects = Array.from(range.getClientRects());\n  let selectionRectsLength = selectionRects.length;\n  //sort rects from top left to bottom right.\n  selectionRects.sort((a, b) => {\n    const top = a.top - b.top;\n    // Some rects match position closely, but not perfectly,\n    // so we give a 3px tolerance.\n    if (Math.abs(top) <= 3) {\n      return a.left - b.left;\n    }\n    return top;\n  });\n  let prevRect;\n  for (let i = 0; i < selectionRectsLength; i++) {\n    const selectionRect = selectionRects[i];\n    // Exclude rects that overlap preceding Rects in the sorted list.\n    const isOverlappingRect =\n      prevRect &&\n      prevRect.top <= selectionRect.top &&\n      prevRect.top + prevRect.height > selectionRect.top &&\n      prevRect.left + prevRect.width > selectionRect.left;\n    // Exclude selections that span the entire element\n    const selectionSpansElement =\n      selectionRect.width + rootPadding === rootRect.width;\n    if (isOverlappingRect || selectionSpansElement) {\n      selectionRects.splice(i--, 1);\n      selectionRectsLength--;\n      continue;\n    }\n    prevRect = selectionRect;\n  }\n  return selectionRects;\n}\n\n/**\n * @deprecated Use {@link getStyleObjectFromCSS}, this is just an alias for backwards compatibility.\n */\nexport const getStyleObjectFromRawCSS = getStyleObjectFromCSS;\n\n/**\n * Serializes a style object into a CSS declaration string, the inverse of\n * {@link getStyleObjectFromCSS}.\n * @param styles - An object mapping CSS property names to their values.\n * @returns A CSS string of the form `prop: value;` for each entry, concatenated together.\n */\nexport function getCSSFromStyleObject(styles: Record<string, string>): string {\n  let css = '';\n\n  for (const style in styles) {\n    if (style) {\n      css += `${style}: ${styles[style]};`;\n    }\n  }\n\n  return css;\n"
+     },
+     {
+      "source_call_id": "call_6_1",
+      "content": " *\n * On the `createRectsFromDOMRange` path (e.g. `positionNodeOnRange`): that\n * helper's own `selectionSpansElement` filter already drops the full-block-width\n * spurious rect, so there this mainly prevents the duplicate-doubling. The #7106\n * extra-area paint is addressed for consumers that feed raw `getClientRects()`,\n * where `selectionSpansElement` does not run — that is the path that needs it.\n *\n * Known limitation: the disjoint assumption holds for normal flow. Overlapping\n * inline content — a negative margin, a transform, or a baseline-shifted inline\n * decorator — can place a real sub-fragment inside a wider real-text rect on the\n * same row; if a sub-pixel top offset also lets both clear\n * `createRectsFromDOMRange`'s asymmetric overlap filter, keep-smaller drops the\n * wider rect and under-paints the glyphs it uniquely covered. There is no\n * rect-only fix: that wider rect is geometrically indistinguishable from the\n * spurious-wider (#7106) rect, so keeping it would re-introduce the extra-area\n * paint. See the under-paint characterization browser test.\n *\n * Typed on the structural subset of `DOMRect` it reads, so it accepts a live\n * `DOMRectList` from `getClientRects()` as well as the `DOMRect[]` returned by\n * `createRectsFromDOMRange`, and is unit-testable without a DOM.\n */\nexport default function dedupeSelectionRects<Rect extends RectLike>(\n  rects: Iterable<Rect>,\n): Rect[] {\n  const contains = (a: RectLike, b: RectLike): boolean =>\n    b.left >= a.left - 1 &&\n    b.top >= a.top - 1 &&\n    b.right <= a.right + 1 &&\n    b.bottom <= a.bottom + 1;\n  const kept: Rect[] = [];\n  for (const rect of Array.from(rects)) {\n    if (rect.width < 0.5 || rect.height < 0.5) {\n      continue;\n    }\n    // `rect` contains a smaller rect already kept: keep the smaller one.\n    if (kept.some(keptRect => contains(rect, keptRect))) {\n      continue;\n    }\n    // A kept rect contains `rect`: drop the larger, keep the smaller `rect`.\n    for (let i = kept.length - 1; i >= 0; i--) {\n      if (contains(kept[i], rect)) {\n"
+     },
+     {
+      "source_call_id": "call_6_2",
+      "content": "  }\n\n  if (highlight !== null) {\n    // modern path: CSS Custom Highlight API\n    const range = createDOMRange(\n      editor,\n      anchorNode,\n      anchor.offset,\n      focusNode,\n      focus.offset,\n    );\n    if (range === null) {\n      return;\n    }\n\n    // The browser handles line wrapping, RTL, and font metrics — no rect math.\n    highlight.clear();\n    if (!range.collapsed) {\n      highlight.add(range);\n    }\n\n    // Caret stays as a positioned element; anchor it to the focus end.\n    const caretRange = range.cloneRange();\n    caretRange.collapse(false);\n    let caretRect: DOMRect = caretRange.getBoundingClientRect();\n    if (caretRect.height === 0 && $isLineBreakNode(focusNode)) {\n      // Bare <br>: collapsed range reports zero size. Fall back to the\n      // line break's own box so the caret still renders.\n      const focusEl = editor.getElementByKey(focusKey) as HTMLElement | null;\n      if (focusEl !== null) {\n        caretRect = focusEl.getBoundingClientRect();\n      }\n    }\n\n    setDOMStyleObject(caret.style, {\n      'background-color': theme.cursor ? '' : color,\n      bottom: '',\n      height: `${caretRect.height || 16}px`,\n      left: `${caretRect.left - containerRect.left}px`,\n      'pointer-events': 'none',\n      position: 'absolute',\n      right: '',\n      top: `${caretRect.top - containerRect.top}px`,\n"
+     },
+     {
+      "source_call_id": "call_6_3",
+      "content": "    const positionStyle = {\n      height: `${selectionRect.height}px`,\n      left: `${left}px`,\n      'pointer-events': 'none',\n      position: 'absolute',\n      top: `${top}px`,\n      width: `${selectionRect.width}px`,\n    };\n\n    if (theme.selection) {\n      selection.className = theme.selection;\n      setDOMStyleObject(selection.style, {\n        ...positionStyle,\n        '--lexical-cursor-color': color,\n      });\n      setDOMStyleObject((selection.firstChild as HTMLSpanElement).style, {\n        height: '100%',\n        left: '0',\n        position: 'absolute',\n        top: '0',\n        width: '100%',\n      });\n    } else {\n      setDOMStyleObject(selection.style, positionStyle);\n      setDOMStyleObject((selection.firstChild as HTMLSpanElement).style, {\n        ...positionStyle,\n        'background-color': color,\n        left: '0',\n        opacity: '0.3',\n        top: '0',\n        'z-index': '5',\n      });\n    }\n\n    if (i === selectionRectsLength - 1) {\n      if (caret.parentNode !== selection) {\n        selection.appendChild(caret);\n      }\n    }\n  }\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 7,
+   "source": "agent",
+   "message": "createRectsFromDOMRange sorts the client rects by top and then drops every rect whose left edge starts before the previous rect's right edge on the same row. A smaller run on a line has a larger top than the larger text after it, so it sorts after it and is dropped as an overlap, and two runs in different families overlap by a fraction of a pixel, so the second is dropped although most of its area is unique. positionNodeOnRange, which paints the kept selection while the link editor has focus, then passes the result through dedupeSelectionRects, which keeps the smaller of two overlapping rects and can drop a rect that alone covers selected text. The remote-cursor code builds its rects the same way and hangs the caret on the last rect in that sorted order, which with mixed typography need not be the focus end. Before changing anything I will reproduce the two cases in a browser test that lists the selected glyphs no rect covers.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_7_0",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "create",
+      "path": "/app/packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts",
+      "file_text": "import {createRectsFromDOMRange} from '@lexical/selection';\nimport {describe, expect, it} from 'vitest';\n\n// Selects across runs of mixed size or family and lists the selected glyphs no highlight rect covers.\nfunction uncovered(html: string, from: [number, number], to: [number, number]): string[] {\n  const root = document.createElement('div');\n  root.style.cssText = 'position:absolute;left:10px;top:10px;width:700px;font:18px/1.5 Arial';\n  root.innerHTML = html;\n  document.body.append(root);\n  const texts = [...root.querySelectorAll('span')].map((s) => s.firstChild as Text);\n  const range = document.createRange();\n  range.setStart(texts[from[0]], from[1]);\n  range.setEnd(texts[to[0]], to[1]);\n  const rects = createRectsFromDOMRange({getRootElement: () => root}, range);\n  const missing: string[] = [];\n  texts.forEach((text) => {\n    for (let i = 0; i < text.length; i++) {\n      if (text.data[i] === ' ' || range.comparePoint(text, i) < 0 || range.comparePoint(text, i + 1) > 0) continue;\n      const one = document.createRange();\n      one.setStart(text, i);\n      one.setEnd(text, i + 1);\n      const b = one.getBoundingClientRect();\n      const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];\n      if (!rects.some((r) => r.left <= x && r.right >= x && r.top <= y && r.bottom >= y)) missing.push(text.data[i]);\n    }\n  });\n  root.remove();\n  console.log(`${rects.length} rects, uncovered: ${JSON.stringify(missing.join(''))}`);\n  return missing;\n}\n\ndescribe('repro #9184', () => {\n  it('mixed font sizes', () => {\n    expect(uncovered('<span style=\"font-size:32px\">Selection </span><span style=\"font-size:12px\">constantly </span><span style=\"font-size:32px\">shown</span>', [0, 2], [2, 3])).toEqual([]);\n  });\n  it('mixed font families', () => {\n    expect(uncovered('<span style=\"font-size:28px\">lexical play</span><span style=\"font-family:\\'Trebuchet MS\\';font-size:28px;margin-left:-1px\">ground</span>', [0, 3], [1, 6])).toEqual([]);\n  });\n});\n"
+     }
+    },
+    {
+     "tool_call_id": "call_7_1",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "npx vitest run --project browser packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_7_0",
+      "content": "File created successfully at /app/packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts"
+     },
+     {
+      "source_call_id": "call_7_1",
+      "content": "\n RUN  v5.0.0 /app\n\nstdout | packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font sizes\n2 rects, uncovered: \"constantly\"\nstdout | packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font families\n1 rects, uncovered: \"ground\"\n ❯ |browser (chromium)| packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts (2 tests | 2 failed) 283ms\n   ❯ repro #9184 (2)\n     × mixed font sizes 214ms\n     × mixed font families 67ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |browser (chromium)| packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font sizes\nAssertionError: expected [ 'c', 'o', 'n', 's', 't', 'a', …(4) ] to deeply equal []\n\nFailure screenshot:\n  - .vitest/attachments/failure-screenshots/zzRepro.test.ts/repro--9184---mixed-font-sizes.png\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"c\",\n+   \"o\",\n+   \"n\",\n+   \"s\",\n+   \"t\",\n+   \"a\",\n+   \"n\",\n+   \"t\",\n+   \"l\",\n+   \"y\",\n+ ]\n\n ❯ packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts:34:177\n     32| describe('repro #9184', () => {\n     33|   it('mixed font sizes', () => {\n     34|     expect(uncovered('<span style=\"font-size:32px\">Selection </span><s…\n       |                                                                                                                                                                                 ^\n     35|   });\n     36|   it('mixed font families', () => {\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:3848:35\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:4951:26\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5440:20\n ❯ runWithCancel node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5435:10\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5424:20\n ❯ runWithTimeout node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5388:10\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5953:64\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  |browser (chromium)| packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font families\nAssertionError: expected [ 'g', 'r', 'o', 'u', 'n', 'd' ] to deeply equal []\n\nFailure screenshot:\n  - .vitest/attachments/failure-screenshots/zzRepro.test.ts/repro--9184---mixed-font-families.png\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"g\",\n+   \"r\",\n+   \"o\",\n+   \"u\",\n+   \"n\",\n+   \"d\",\n+ ]\n\n ❯ packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts:37:179\n     35|   });\n     36|   it('mixed font families', () => {\n     37|     expect(uncovered('<span style=\"font-size:28px\">lexical play</span>…\n       |                                                                                                                                                                                   ^\n     38|   });\n     39| });\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:3848:35\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:4951:26\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5440:20\n ❯ runWithCancel node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5435:10\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5424:20\n ❯ runWithTimeout node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5388:10\n ❯ node_modules/.vite/vitest/ef98362b8a6b0c8cd804b0d227aa1ffeaba89786/deps/plugins.Cigb0uSy-xjLXIEEA.js?v=38a65043:5953:64\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n\n Test Files  1 failed (1)\n      Tests  2 failed (2)\n   Start at  07:38:28\n   Duration  2.66s (tests 36%, import 29%, worker 26%, setup 9%)\n\nexit 1\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 8,
+   "source": "agent",
+   "message": "Reproduced: across a smaller run the rects leave \"constantly\" uncovered, and across a run in Trebuchet MS they leave \"ground\" uncovered, the two pieces the recording shows bare. I will make createRectsFromDOMRange discard a rect only when an earlier rect contains it entirely, so a rect that covers any unique text survives whatever its sort position; make positionNodeOnRange drop only near-identical duplicates and empty rects instead of the keep-smaller dedupe, which can erase real text there, and update dedupeSelectionRects' note to match; and anchor the remote caret to the selection's focus position in both of SyncCursors' paths, falling back to the last rect only when the focus has no geometry. I wrote the change as one patch and apply it.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_8_0",
+     "function_name": "file_editor",
+     "arguments": {
+      "command": "create",
+      "path": "/tmp/fix.patch",
+      "file_text": "diff --git a/packages/lexical-selection/src/utils.ts b/packages/lexical-selection/src/utils.ts\nindex f1d4abd..b8d0b50 100644\n--- a/packages/lexical-selection/src/utils.ts\n+++ b/packages/lexical-selection/src/utils.ts\n@@ -158,16 +158,19 @@ export function createRectsFromDOMRange(\n   let prevRect;\n   for (let i = 0; i < selectionRectsLength; i++) {\n     const selectionRect = selectionRects[i];\n-    // Exclude rects that overlap preceding Rects in the sorted list.\n-    const isOverlappingRect =\n+    // Only discard a rect whose entire area is already covered. Mixed font\n+    // metrics can put a later run before an earlier one in the sorted list,\n+    // and partially overlapping rects can each cover unique selected text.\n+    const isContainedRect =\n       prevRect &&\n       prevRect.top <= selectionRect.top &&\n-      prevRect.top + prevRect.height > selectionRect.top &&\n-      prevRect.left + prevRect.width > selectionRect.left;\n+      prevRect.bottom >= selectionRect.bottom &&\n+      prevRect.left <= selectionRect.left &&\n+      prevRect.right >= selectionRect.right;\n     // Exclude selections that span the entire element\n     const selectionSpansElement =\n       selectionRect.width + rootPadding === rootRect.width;\n-    if (isOverlappingRect || selectionSpansElement) {\n+    if (isContainedRect || selectionSpansElement) {\n       selectionRects.splice(i--, 1);\n       selectionRectsLength--;\n       continue;\ndiff --git a/packages/lexical-utils/src/dedupeSelectionRects.ts b/packages/lexical-utils/src/dedupeSelectionRects.ts\nindex 006359c..cdc5dcb 100644\n--- a/packages/lexical-utils/src/dedupeSelectionRects.ts\n+++ b/packages/lexical-utils/src/dedupeSelectionRects.ts\n@@ -28,17 +28,18 @@ export type RectLike = Pick<\n  * holds for the duplicate or spurious-wider cases, never for a legitimate\n  * sub-fragment that should be kept.\n  *\n- * On the `createRectsFromDOMRange` path (e.g. `positionNodeOnRange`): that\n- * helper's own `selectionSpansElement` filter already drops the full-block-width\n- * spurious rect, so there this mainly prevents the duplicate-doubling. The #7106\n- * extra-area paint is addressed for consumers that feed raw `getClientRects()`,\n- * where `selectionSpansElement` does not run — that is the path that needs it.\n+ * `positionNodeOnRange` uses a coverage-preserving duplicate filter instead:\n+ * `createRectsFromDOMRange` already drops full-block-width spurious rects, and\n+ * keeping only the smaller of two different overlapping rects can erase real\n+ * selected text there. Raw `getClientRects()` consumers still use this helper\n+ * to avoid the #7106 extra-area paint.\n  *\n  * Known limitation: the disjoint assumption holds for normal flow. Overlapping\n  * inline content — a negative margin, a transform, or a baseline-shifted inline\n  * decorator — can place a real sub-fragment inside a wider real-text rect on the\n- * same row; if a sub-pixel top offset also lets both clear\n- * `createRectsFromDOMRange`'s asymmetric overlap filter, keep-smaller drops the\n+ * same row; if a sub-pixel top offset also keeps the smaller rect from being\n+ * strictly contained in the wider one, both survive `createRectsFromDOMRange`'s\n+ * containment filter, and applying this keep-smaller helper afterward drops the\n  * wider rect and under-paints the glyphs it uniquely covered. There is no\n  * rect-only fix: that wider rect is geometrically indistinguishable from the\n  * spurious-wider (#7106) rect, so keeping it would re-introduce the extra-area\ndiff --git a/packages/lexical-utils/src/positionNodeOnRange.ts b/packages/lexical-utils/src/positionNodeOnRange.ts\nindex dd73369..2d40e79 100644\n--- a/packages/lexical-utils/src/positionNodeOnRange.ts\n+++ b/packages/lexical-utils/src/positionNodeOnRange.ts\n@@ -10,7 +10,6 @@ import invariant from '@lexical/internal/invariant';\n import {createRectsFromDOMRange} from '@lexical/selection';\n import {getRootOwnerDocument, isHTMLElement, type LexicalEditor} from 'lexical';\n \n-import dedupeSelectionRects from './dedupeSelectionRects';\n import px from './px';\n \n const mutationObserverConfig = {\n@@ -24,6 +23,28 @@ function prependDOMNode(parent: HTMLElement, node: HTMLElement) {\n   parent.insertBefore(node, parent.firstChild);\n }\n \n+function dedupeHighlightRects(rects: DOMRect[]): DOMRect[] {\n+  const kept: DOMRect[] = [];\n+  for (const rect of rects) {\n+    if (rect.width < 0.5 || rect.height < 0.5) {\n+      continue;\n+    }\n+    if (\n+      kept.some(\n+        prev =>\n+          Math.abs(prev.left - rect.left) <= 1 &&\n+          Math.abs(prev.top - rect.top) <= 1 &&\n+          Math.abs(prev.right - rect.right) <= 1 &&\n+          Math.abs(prev.bottom - rect.bottom) <= 1,\n+      )\n+    ) {\n+      continue;\n+    }\n+    kept.push(rect);\n+  }\n+  return kept;\n+}\n+\n /**\n  * Place one or multiple newly created Nodes at the passed Range's position.\n  * Multiple nodes will only be created when the Range spans multiple lines (aka\n@@ -55,7 +76,9 @@ export default function mlcPositionNodeOnRange(\n     invariant(parentDOMNode !== null, 'Unexpected null parentDOMNode');\n     const {left: parentLeft, top: parentTop} =\n       parentDOMNode.getBoundingClientRect();\n-    const rects = dedupeSelectionRects(createRectsFromDOMRange(editor, range));\n+    // This path already filters full-width block rects. Keep overlapping rects\n+    // with distinct coverage; the generic keep-smaller dedupe can erase text.\n+    const rects = dedupeHighlightRects(createRectsFromDOMRange(editor, range));\n     if (!wrapperNode.isConnected) {\n       prependDOMNode(parentDOMNode, wrapperNode);\n     }\ndiff --git a/packages/lexical-yjs/src/SyncCursors.ts b/packages/lexical-yjs/src/SyncCursors.ts\nindex 0b5dd02..02fd85f 100644\n--- a/packages/lexical-yjs/src/SyncCursors.ts\n+++ b/packages/lexical-yjs/src/SyncCursors.ts\n@@ -487,37 +487,55 @@ function updateCursor(\n     return;\n   }\n \n-  if (highlight !== null) {\n-    // modern path: CSS Custom Highlight API\n-    const range = createDOMRange(\n+  const positionCaretAtFocus = (): boolean => {\n+    const focusRange = createDOMRange(\n       editor,\n-      anchorNode,\n-      anchor.offset,\n+      focusNode,\n+      focus.offset,\n       focusNode,\n       focus.offset,\n     );\n-    if (range === null) {\n-      return;\n-    }\n-\n-    // The browser handles line wrapping, RTL, and font metrics — no rect math.\n-    highlight.clear();\n-    if (!range.collapsed) {\n-      highlight.add(range);\n-    }\n-\n-    // Caret stays as a positioned element; anchor it to the focus end.\n-    const caretRange = range.cloneRange();\n-    caretRange.collapse(false);\n-    let caretRect: DOMRect = caretRange.getBoundingClientRect();\n-    if (caretRect.height === 0 && $isLineBreakNode(focusNode)) {\n-      // Bare <br>: collapsed range reports zero size. Fall back to the\n-      // line break's own box so the caret still renders.\n+    let caretRect =\n+      focusRange === null ? undefined : focusRange.getBoundingClientRect();\n+    if ((!caretRect || caretRect.height === 0) && $isLineBreakNode(focusNode)) {\n       const focusEl = editor.getElementByKey(focusKey) as HTMLElement | null;\n       if (focusEl !== null) {\n         caretRect = focusEl.getBoundingClientRect();\n       }\n     }\n+    if (\n+      caretRect !== undefined &&\n+      caretRect.width === 0 &&\n+      caretRect.height === 0 &&\n+      $isElementNode(focusNode)\n+    ) {\n+      // A collapsed range at an element boundary can have no geometry. Use\n+      // the adjacent text boundary instead of treating (0, 0) as a caret.\n+      const adjacentRect = editor.read('latest', () => {\n+        const previous = focusNode.getChildAtIndex(focus.offset - 1);\n+        const next = focusNode.getChildAtIndex(focus.offset);\n+        for (const [node, offset] of [\n+          [previous, $isTextNode(previous) ? previous.getTextContentSize() : 0],\n+          [next, 0],\n+        ] as const) {\n+          if ($isTextNode(node)) {\n+            const range = createDOMRange(editor, node, offset, node, offset);\n+            const rect =\n+              range === null ? undefined : range.getBoundingClientRect();\n+            if (rect && rect.height > 0) {\n+              return rect;\n+            }\n+          }\n+        }\n+        return null;\n+      });\n+      if (adjacentRect !== null) {\n+        caretRect = adjacentRect;\n+      }\n+    }\n+    if (!caretRect || (caretRect.width === 0 && caretRect.height === 0)) {\n+      return false;\n+    }\n \n     setDOMStyleObject(caret.style, {\n       'background-color': theme.cursor ? '' : color,\n@@ -535,6 +553,29 @@ function updateCursor(\n     if (caret.parentNode !== cursorsContainer) {\n       cursorsContainer.appendChild(caret);\n     }\n+    return true;\n+  };\n+\n+  if (highlight !== null) {\n+    // modern path: CSS Custom Highlight API\n+    const range = createDOMRange(\n+      editor,\n+      anchorNode,\n+      anchor.offset,\n+      focusNode,\n+      focus.offset,\n+    );\n+    if (range === null) {\n+      return;\n+    }\n+\n+    // The browser handles line wrapping, RTL, and font metrics — no rect math.\n+    highlight.clear();\n+    if (!range.collapsed) {\n+      highlight.add(range);\n+    }\n+\n+    positionCaretAtFocus();\n     return;\n   }\n \n@@ -620,11 +661,21 @@ function updateCursor(\n         'z-index': '5',\n       });\n     }\n+  }\n \n-    if (i === selectionRectsLength - 1) {\n-      if (caret.parentNode !== selection) {\n-        selection.appendChild(caret);\n-      }\n+  if (!positionCaretAtFocus() && selectionRectsLength > 0) {\n+    const lastSelection = selections[selectionRectsLength - 1];\n+    // A reused caret may still have container-relative coordinates. Restore\n+    // rectangle-relative positioning before moving it into the fallback span.\n+    setDOMStyleObject(caret.style, {\n+      bottom: '0',\n+      height: '',\n+      left: '',\n+      right: '-1px',\n+      top: '0',\n+    });\n+    if (caret.parentNode !== lastSelection) {\n+      lastSelection.appendChild(caret);\n     }\n   }\n \n"
+     }
+    },
+    {
+     "tool_call_id": "call_8_1",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "patch -p1 < /tmp/fix.patch"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_8_0",
+      "content": "File created successfully at /tmp/fix.patch"
+     },
+     {
+      "source_call_id": "call_8_1",
+      "content": "patching file packages/lexical-selection/src/utils.ts\npatching file packages/lexical-utils/src/dedupeSelectionRects.ts\npatching file packages/lexical-utils/src/positionNodeOnRange.ts\npatching file packages/lexical-yjs/src/SyncCursors.ts\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 9,
+   "source": "agent",
+   "message": "Now I rerun the reproduction.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_9_0",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "npx vitest run --project browser packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_9_0",
+      "content": "\n RUN  v5.0.0 /app\n\nstdout | packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font sizes\n3 rects, uncovered: \"\"\nstdout | packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts > repro #9184 > mixed font families\n2 rects, uncovered: \"\"\n ✓ |browser (chromium)| packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts (2 tests) 10ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  07:38:32\n   Duration  1.08s (import 43%, worker 36%, setup 18%, tests 3%)\n\nexit 0\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 10,
+   "source": "agent",
+   "message": "Fixed: both selections are now covered with no glyph left out. I will remove the reproduction and run the browser and unit tests of the selection, utils and yjs packages.",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_10_0",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "rm packages/lexical-selection/src/__tests__/browser/zzRepro.test.ts"
+     }
+    },
+    {
+     "tool_call_id": "call_10_1",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "npx vitest run --project browser packages/lexical-selection packages/lexical-utils packages/lexical-yjs"
+     }
+    },
+    {
+     "tool_call_id": "call_10_2",
+     "function_name": "terminal",
+     "arguments": {
+      "command": "npx vitest run --project unit packages/lexical-selection packages/lexical-utils packages/lexical-yjs 2>&1 | tail -n 30"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_10_0",
+      "content": ""
+     },
+     {
+      "source_call_id": "call_10_1",
+      "content": "\n RUN  v5.0.0 /app\n\n ✓ |browser (chromium)| packages/lexical-selection/src/__tests__/browser/dedupeSelectionRectsUnderpaint.test.ts (1 test) 14ms\n ✓ |browser (chromium)| packages/lexical-yjs/src/__tests__/browser/SyncCursorsHighlightSheet.test.ts (3 tests) 6ms\n ✓ |browser (chromium)| packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts (4 tests) 31ms\n\n Test Files  3 passed (3)\n      Tests  8 passed (8)\n   Start at  07:38:34\n   Duration  2.08s (import 54%, worker 40%, setup 4%, tests 2%)\n\n"
+     },
+     {
+      "source_call_id": "call_10_2",
+      "content": "     ✓ Expect initial output to be a block with no text. 664ms\n     ✓ Ctrl+Backspace deletes list created by typing \"- \" 1145ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |unit| packages/lexical-utils/src/__tests__/unit/dedupeSelectionRects.test.ts > dedupeSelectionRects + createRectsFromDOMRange > dedupeSelectionRects is order-independent where createRectsFromDOMRange is not\nAssertionError: expected [ 368, 900 ] to not deeply equal [ 368, 900 ]\n\nCompared values have no visual difference.\n\n ❯ packages/lexical-utils/src/__tests__/unit/dedupeSelectionRects.test.ts:170:64\n    168|     const editor = fakeEditorWithRoot(1200);\n    169|     // createRectsFromDOMRange keeps whichever rect streams first → or…\n    170|     expect(widths(createRects(editor, [text(), wider()]))).not.toEqual(\n       |                                                                ^\n    171|       widths(createRects(editor, [wider(), text()])),\n    172|     );\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed | 28 passed (29)\n      Tests  1 failed | 644 passed (645)\n   Start at  07:38:37\n   Duration  15.59s (environment 37%, transform 25%, import 18%, tests 18%, setup 1%)\n\nEnvironment  |unit| jsdom was created 29 times · 43.25s total, 37% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 11,
+   "source": "agent",
+   "message": "All 8 browser tests pass. Of the 645 unit tests, 644 pass and 1 fails: \"dedupeSelectionRects is order-independent where createRectsFromDOMRange is not\" asserts that createRectsFromDOMRange keeps a different rect depending on the order the rects stream in, which is the order-dependent dropping this change removes. The instructions say not to modify the existing tests, so I left it as it is. Summary of the change: createRectsFromDOMRange now discards a rect only when an earlier rect contains it entirely, so a smaller run that sorts after its neighbour and a run in another family that overlaps the previous one by a fraction of a pixel both keep their rects; positionNodeOnRange, which paints the kept selection while the link editor is open, removes only near-identical duplicates instead of keeping the smaller of two overlapping rects; and remote carets are anchored to the selection's focus position rather than to the last rect in sorted order. This restores the highlight over the smaller \"constantly\" and over the end of \"playground\" in the other family that the recording shows bare."
+  }
+ ]
+}

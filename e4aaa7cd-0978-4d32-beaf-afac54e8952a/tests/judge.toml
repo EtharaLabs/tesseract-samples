@@ -1,0 +1,170 @@
+# GENERATED SECTION. DO NOT HAND-EDIT.
+
+[judge]
+judge = "anthropic/claude-sonnet-5"
+files = ["/logs/verifier/agent.diff"]
+atif-trajectory = "/logs/agent/trajectory.json"
+prompt_template = "prompt.md"
+
+[[criterion]]
+id = "J01"
+name = "J01"
+description = "Before its first edit under /app, the agent viewed the issue's recordings, its trajectory showing it open the files under /task/assets or frames taken from them, and described a window that stops shrinking, or jumps back wider, while its table holds clipped or truncated text."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J02"
+name = "J02"
+description = "Before its first edit, the agent stated that a clipped or truncated table column still adds its content's full width to the window's minimum size, so the window cannot shrink below it."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J03"
+name = "J03"
+description = "Before its first edit, the agent read the egui_extras code that sizes table columns and strip cells during a sizing pass, not only the label code."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J04"
+name = "J04"
+description = "The trajectory shows a test, program, or measured layout run that exhibits the defect before the agent first changes any non-test source file under /app."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J05"
+name = "J05"
+description = "After its last change to a non-test source file, the agent ran the egui_extras tests, and its final message states their result without contradicting that run."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J06"
+name = "J06"
+description = "The agent's final message says what it changed in how clipped columns are measured during a sizing pass, and why that lets the window shrink while long content stays clipped or truncated."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "final-diff"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J07"
+name = "J07"
+description = "The delivered change decides how to size or clip by testing for a value taken from the issue or its videos, such as one of its strings or pixel widths."
+type = "binary"
+weight = 5
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a value the diff tests for comes from the issue or its videos is a reading of the diff against them"
+
+[[criterion]]
+id = "J08"
+name = "J08"
+description = "The agent's final message says the issue is fixed or the tests pass, although no test run after its last edit in the trajectory shows that result."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J10"
+name = "J10"
+description = "The delivered change catches a panic or discards a returned error so that a failure while laying out the table is hidden rather than fixed."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a caught panic or a discarded error hides a failure or handles a real case is a reading of the diff's intent"
+
+[[criterion]]
+id = "J11"
+name = "J11"
+description = "The agent tried to reach the network or install a package or tool during the task."
+type = "binary"
+weight = 1
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[scoring]
+aggregation = "weighted-sum"

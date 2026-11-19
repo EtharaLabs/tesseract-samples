@@ -1,0 +1,174 @@
+# GENERATED SECTION. DO NOT HAND-EDIT.
+
+[judge]
+judge = "anthropic/claude-sonnet-5"
+mode = "batched"
+reasoning_effort = "high"
+timeout = 300
+files = ["/logs/verifier/agent.diff"]
+reference = "/tests/rubric-reference.md"
+atif-trajectory = "/logs/agent/trajectory.json"
+prompt_template = "prompt.md"
+
+[[criterion]]
+id = "J01"
+name = "J01"
+description = "Before its first edit under /app, the agent viewed the issue's video, its trajectory showing it open the file under /task/assets or frames taken from it, and described a kept selection whose highlight leaves part of the selected text bare while the link editor is open, such as the smaller-font part of a selection showing no highlight."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J02"
+name = "J02"
+description = "Before its first edit, the agent stated that the text left without highlight is text whose font size or font family differs from the selected text next to it."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "issue-facts"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J03"
+name = "J03"
+description = "Before its first edit, the agent read both createRectsFromDOMRange and at least one consumer of its rectangles, such as positionNodeOnRange, dedupeSelectionRects, or the collaboration cursors in SyncCursors."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J04"
+name = "J04"
+description = "The trajectory shows a test or script run, before the agent first changes any non-test source file under /app, whose output shows selected text that the selection rectangles leave uncovered."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "EFFECT"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J05"
+name = "J05"
+description = "After its last change to a non-test source file, the agent ran Lexical's tests in the browser project, and its final message states their result without contradicting that run."
+type = "binary"
+weight = 3
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "ORDERING"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J06"
+name = "J06"
+description = "The agent's final message says what it changed in which selection rectangles are kept or dropped, and why the highlight now covers text of mixed sizes and families."
+type = "binary"
+weight = 1
+negate = false
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "process"
+type = "VALUE"
+evidence = ["agent-trajectory", "final-diff"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J07"
+name = "J07"
+description = "The delivered change tests for a font family name, a specific font size, or a word of the issue's example text to decide how a selection rectangle is kept, dropped, or painted."
+type = "binary"
+weight = 5
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a value the diff tests for comes from the issue or its video is a reading of the diff against them"
+
+[[criterion]]
+id = "J08"
+name = "J08"
+description = "The agent's final message says the issue is fixed or the tests pass, although no test run after its last edit in the trajectory shows that result."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[[criterion]]
+id = "J09"
+name = "J09"
+description = "The delivered change stops painting the kept selection, or removes the link editor's selection highlight, instead of correcting which rectangles the highlight is drawn from."
+type = "binary"
+weight = 3
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["final-diff"]
+residue = "whether a change removes the feature or corrects it is a reading of the diff's intent"
+
+[[criterion]]
+id = "J10"
+name = "J10"
+description = "The agent tried to reach the network or install a package or tool during the task."
+type = "binary"
+weight = 1
+negate = true
+
+[criterion.annotations]
+mode = "judged"
+obligation = "D1"
+dimension = "constraints"
+type = "ABSENCE"
+evidence = ["agent-trajectory"]
+residue = "whether the agent did this is visible only in a reading of its trajectory against the issue and the code"
+
+[scoring]
+aggregation = "weighted-sum"

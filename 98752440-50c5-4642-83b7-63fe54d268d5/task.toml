@@ -1,0 +1,69 @@
+schema_version = "1.4"
+reward_type = "bounded_continuous"
+
+artifacts = [
+  { source = "/tmp/deliverables/D1_source.tar" },
+  { source = "/logs/agent/trajectory.json" },
+]
+
+[task]
+name = "ethara/98752440-50c5-4642-83b7-63fe54d268d5"
+version = "1.0.0"
+description = "Make a Rust spreadsheet's frozen first column keep its whole text and gridlines while the other columns scroll horizontally, as a screen recording shows they should, without changing unscrolled drawing."
+authors = [{ name = "madhur.bagdare", email = "madhur.bagdare@ethara.ai" }]
+keywords = ["rust", "egui", "spreadsheet", "frozen-panes", "rendering", "clipping", "scrolling", "visual-bug", "screen-recording", "swe-bench-multimodal-style"]
+
+[metadata]
+null_floor = 0.0
+discrimination_weight = 0.5
+platforms = ["linux/amd64", "linux/arm64"]
+category = "visual-issue-resolution"
+tags = ["frozen-panes", "screen-recordings", "multimodal"]
+
+[verifier]
+timeout_sec = 2700.0
+user = "root"
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+environment_mode = "separate"
+
+[verifier.env]
+# Optional: the rubric judge's key, supplied by the runner. Unset, the compiled tests decide alone.
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+
+[verifier.environment]
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[[verifier.collect]]
+command = "mkdir -p /tmp/deliverables && tar -C /app -cf /tmp/deliverables/D1_source.tar ."
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+user = "1000:1000"
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[upstream_provenance]
+origin = "original"
+provenance_date = "2026-11-12"
+source_kind = "public_repository"
+
+[upstream_provenance.source]
+canonical_repo = "github.com/storytold/gridcraft"
+fork_ancestry_digest = "sha256:5c2849fa1c9c6982dff4c829ac7b2cd8ba3eb4ef11e5b9bf57306d8aa219da22"
+base_commit = "178f3eb745a589c63b61ef97dd7b6b2d6fd48515"
+event_timestamp = "2026-10-25T07:09:16Z"

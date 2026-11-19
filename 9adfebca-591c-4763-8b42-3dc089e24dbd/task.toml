@@ -1,0 +1,69 @@
+schema_version = "1.4"
+reward_type = "bounded_continuous"
+
+artifacts = [
+  { source = "/tmp/deliverables/D1_source.tar" },
+  { source = "/logs/agent/trajectory.json" },
+]
+
+[task]
+name = "ethara/9adfebca-591c-4763-8b42-3dc089e24dbd"
+version = "1.0.0"
+description = "Make a rich-text editor keep painting every part of a retained selection whose text mixes font sizes or families, as a screen recording shows it does not once the link editor opens."
+authors = [{ name = "madhur.bagdare", email = "madhur.bagdare@ethara.ai" }]
+keywords = ["typescript", "lexical", "rich-text-editor", "selection", "highlight", "dom-geometry", "visual-bug", "screen-recording", "swe-bench-multimodal-style"]
+
+[metadata]
+null_floor = 0.0
+discrimination_weight = 0.5
+platforms = ["linux/amd64", "linux/arm64"]
+category = "visual-issue-resolution"
+tags = ["selection-highlight", "screen-recording", "multimodal"]
+
+[verifier]
+timeout_sec = 2700.0
+user = "root"
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+environment_mode = "separate"
+
+[verifier.env]
+# Optional: the rubric judge's key, supplied by the runner. Unset, the compiled tests decide alone.
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+
+[verifier.environment]
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[[verifier.collect]]
+command = "mkdir -p /tmp/deliverables && tar -C /app --exclude=node_modules -cf /tmp/deliverables/D1_source.tar ."
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+user = "1000"
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[upstream_provenance]
+origin = "original"
+provenance_date = "2026-10-25"
+source_kind = "public_repository"
+
+[upstream_provenance.source]
+canonical_repo = "github.com/facebook/lexical"
+fork_ancestry_digest = "sha256:4e11caa7c626ffa7628ff77ffab3f7e20f6cb878e7ae5e80f96ac943110a85c6"
+base_commit = "b0f5225cb339ea55f77e88e0291c30249a643098"
+event_timestamp = "2026-09-21T10:07:24Z"

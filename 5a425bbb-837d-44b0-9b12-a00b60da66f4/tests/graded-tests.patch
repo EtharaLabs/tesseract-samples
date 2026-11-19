@@ -1,0 +1,487 @@
+diff --git a/crates/fresh-editor/tests/e2e/issue_3148_block_selection_tabs.rs b/crates/fresh-editor/tests/e2e/issue_3148_block_selection_tabs.rs
+index 5661848..0c5f207 100644
+--- a/crates/fresh-editor/tests/e2e/issue_3148_block_selection_tabs.rs
++++ b/crates/fresh-editor/tests/e2e/issue_3148_block_selection_tabs.rs
+@@ -5,6 +5,11 @@
+ //! tab as its whole expansion. With one leading tab and `tab_size: 4` the
+ //! highlight stopped `tab_size - 1` cells to the left of the cursor — and the
+ //! cursor is the one telling the truth about what a block copy takes.
++//!
++//! The column span is half-open (issue #3150), so "where the cursor is" means
++//! the rectangle's right edge is the cell *before* the cursor's: a block copy
++//! takes `min_col..max_col`, the cursor's own column excluded. The tab is
++//! still wholly in or wholly out, which is the claim this file exists for.
+ 
+ use crate::common::harness::{EditorTestHarness, HarnessOptions};
+ use crossterm::event::{KeyCode, KeyModifiers};
+@@ -67,23 +72,23 @@ fn block_selection_ends_at_the_cursor_with_a_leading_tab() {
+     );
+     assert_eq!(
+         selected.last().copied(),
+-        Some(cursor_x),
+-        "the rectangle's right edge is the cursor's cell, not {} cells left of it\n{}",
++        Some(cursor_x - 1),
++        "the rectangle's right edge is the cell before the cursor's, not {} cells left of it\n{}",
+         cursor_x.saturating_sub(selected.last().copied().unwrap_or(0)),
+         harness.screen_to_string()
+     );
+-    // Tab expansion (4 cells) + `abc`: the tab is wholly in or wholly out,
+-    // which is what a block copy of column range 0..=3 takes.
++    // Tab expansion (4 cells) + `ab`: the tab is wholly in or wholly out,
++    // which is what a block copy of column range 0..3 takes.
+     assert_eq!(
+         selected.len(),
+-        7,
+-        "expected the tab's four cells plus `abc`\n{}",
++        6,
++        "expected the tab's four cells plus `ab`\n{}",
+         harness.screen_to_string()
+     );
+     assert_eq!(
+         harness.get_cell(cursor_x, cursor_y).as_deref(),
+         Some("c"),
+-        "the cursor sits on the last character the block covers\n{}",
++        "the cursor sits just past the last character the block covers\n{}",
+         harness.screen_to_string()
+     );
+ }
+@@ -96,11 +101,11 @@ fn block_selection_without_a_tab_is_unchanged() {
+     let (cursor_x, cursor_y) = harness.screen_cursor_position();
+     let selected = selected_columns(&harness, cursor_y);
+ 
+-    assert_eq!(selected.last().copied(), Some(cursor_x));
++    assert_eq!(selected.last().copied(), Some(cursor_x - 1));
+     assert_eq!(
+         selected.len(),
+-        4,
+-        "`Zabc` — one cell per character\n{}",
++        3,
++        "`Zab` — one cell per character\n{}",
+         harness.screen_to_string()
+     );
+ }
+diff --git a/crates/fresh-editor/tests/e2e/issue_3150_block_selection_offset.rs b/crates/fresh-editor/tests/e2e/issue_3150_block_selection_offset.rs
+new file mode 100644
+index 0000000..62035c8
+--- /dev/null
++++ b/crates/fresh-editor/tests/e2e/issue_3150_block_selection_offset.rs
+@@ -0,0 +1,209 @@
++//! Issue #3150 — the block-selection highlight and the block copy disagreed
++//! by one column.
++//!
++//! The rectangle's column span is half-open, `min_col..max_col`: that is what
++//! `copy_block_selection_text` takes from each line and what
++//! `convert_block_selection_to_cursors` gives each line as a selection. The
++//! painter tested `col <= end_col`, so it lit one column more than either of
++//! them touched — the user saw `abcd` highlighted and pasted `abc`.
++//!
++//! Two consequences are pinned here besides the widths matching:
++//!
++//! * Extending the block rightward leaves the cursor just past the
++//!   rectangle's right edge, so a one-column block reads as one column.
++//! * A zero-width block (Alt+Shift+Down with no horizontal movement) is a
++//!   column of cursors, not a selection: it paints nothing and copies
++//!   nothing. It used to paint one column — indistinguishable from a
++//!   one-column block — and copy a bare newline per line, which a later
++//!   paste inserted as blank lines.
++
++use crate::common::harness::EditorTestHarness;
++use crossterm::event::{KeyCode, KeyModifiers};
++
++const LINES: usize = 3;
++
++/// `abcdef` on three lines, cursor parked at 1:1.
++fn harness() -> EditorTestHarness {
++    let mut harness = EditorTestHarness::new(100, 20).unwrap();
++    harness
++        .load_buffer_from_text(&"abcdef\n".repeat(LINES))
++        .unwrap();
++    harness.editor_mut().set_clipboard_for_test(String::new());
++    harness
++        .send_key(KeyCode::Home, KeyModifiers::CONTROL)
++        .unwrap();
++    harness.render().unwrap();
++    harness
++}
++
++fn press(harness: &mut EditorTestHarness, code: KeyCode, times: usize) {
++    for _ in 0..times {
++        harness
++            .send_key(code, KeyModifiers::ALT | KeyModifiers::SHIFT)
++            .unwrap();
++    }
++    harness.render().unwrap();
++}
++
++/// The characters on `row` whose cell carries the selection background.
++fn highlighted(harness: &EditorTestHarness, row: u16) -> String {
++    let selection_bg = harness.editor().theme().selection_bg;
++    let width = harness.buffer().area.width;
++    (0..width)
++        .filter(|&x| {
++            harness
++                .get_cell_style(x, row)
++                .is_some_and(|s| s.bg == Some(selection_bg))
++        })
++        .filter_map(|x| harness.get_cell(x, row))
++        .collect()
++}
++
++/// The highlighted text of each of the buffer's `LINES` rows.
++fn highlighted_rows(harness: &EditorTestHarness) -> Vec<String> {
++    let (first, _) = harness.content_area_rows();
++    (0..LINES)
++        .map(|i| highlighted(harness, first as u16 + i as u16))
++        .collect()
++}
++
++fn copy(harness: &mut EditorTestHarness) -> String {
++    harness
++        .send_key(KeyCode::Char('c'), KeyModifiers::CONTROL)
++        .unwrap();
++    harness.render().unwrap();
++    harness.editor_mut().clipboard_content_for_test()
++}
++
++/// Case 1 from the report: Alt+Shift+Right ×3 from 1:1 highlighted `abcd`
++/// but copied `abc`.
++#[test]
++fn highlight_width_matches_copy_width() {
++    let mut harness = harness();
++    press(&mut harness, KeyCode::Down, 2);
++    press(&mut harness, KeyCode::Right, 3);
++
++    let rows = highlighted_rows(&harness);
++    assert_eq!(
++        rows,
++        vec!["abc".to_string(); LINES],
++        "three Alt+Shift+Rights from column 0 cover columns 0..3\n{}",
++        harness.screen_to_string()
++    );
++
++    let clipboard = copy(&mut harness);
++    assert_eq!(clipboard, "abc\nabc\nabc");
++    for (row, copied) in rows.iter().zip(clipboard.lines()) {
++        assert_eq!(row, copied, "the highlight is what the copy takes");
++    }
++}
++
++/// A single-line block behaves the same — this is the exact gesture in the
++/// report (no vertical movement at all).
++#[test]
++fn single_line_highlight_matches_copy() {
++    let mut harness = harness();
++    press(&mut harness, KeyCode::Right, 3);
++
++    let (first, _) = harness.content_area_rows();
++    assert_eq!(highlighted(&harness, first as u16), "abc");
++    assert_eq!(copy(&mut harness), "abc");
++}
++
++/// The reporter's suggestion: once the block is at least one column wide the
++/// cursor sits outside the rectangle, so one column of highlight means one
++/// column of text.
++#[test]
++fn cursor_sits_just_past_the_rectangle() {
++    let mut harness = harness();
++    press(&mut harness, KeyCode::Right, 1);
++
++    let (cursor_x, cursor_y) = harness.screen_cursor_position();
++    assert_eq!(
++        highlighted(&harness, cursor_y),
++        "a",
++        "one Alt+Shift+Right covers exactly column 0\n{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(
++        harness.get_cell(cursor_x, cursor_y).as_deref(),
++        Some("b"),
++        "the cursor is outside the rectangle, on the first cell past it\n{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(copy(&mut harness), "a");
++}
++
++/// Extending leftward puts the cursor on the rectangle's left edge, which is
++/// inside it — the span is `cursor_col..anchor_col` there.
++#[test]
++fn extending_left_keeps_the_widths_matching() {
++    let mut harness = harness();
++    for _ in 0..3 {
++        harness
++            .send_key(KeyCode::Right, KeyModifiers::NONE)
++            .unwrap();
++    }
++    press(&mut harness, KeyCode::Left, 3);
++
++    let (cursor_x, cursor_y) = harness.screen_cursor_position();
++    assert_eq!(highlighted(&harness, cursor_y), "abc");
++    assert_eq!(
++        harness.get_cell(cursor_x, cursor_y).as_deref(),
++        Some("a"),
++        "extending left, the cursor is the rectangle's left edge\n{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(copy(&mut harness), "abc");
++}
++
++/// Case 2 from the report: a zero-width block painted column 0 on every line,
++/// which looked exactly like a one-column-wide block.
++#[test]
++fn zero_width_block_paints_nothing() {
++    let mut harness = harness();
++    press(&mut harness, KeyCode::Down, 2);
++
++    assert_eq!(
++        highlighted_rows(&harness),
++        vec![String::new(); LINES],
++        "a zero-width block is a column of cursors, not a selection\n{}",
++        harness.screen_to_string()
++    );
++}
++
++/// …and copying it took a bare newline per line, which pasting turned into
++/// blank lines. It must take nothing and leave the clipboard alone.
++#[test]
++fn zero_width_block_copies_nothing() {
++    let mut harness = harness();
++    harness
++        .editor_mut()
++        .set_clipboard_for_test("untouched".to_string());
++    press(&mut harness, KeyCode::Down, 2);
++
++    assert_eq!(
++        copy(&mut harness),
++        "untouched",
++        "a zero-width block selects no text, so Ctrl+C is a no-op"
++    );
++}
++
++/// A zero-width block reached by going right and back again is still
++/// zero-width: nothing painted, nothing copied.
++#[test]
++fn block_collapsed_back_to_zero_width_paints_nothing() {
++    let mut harness = harness();
++    press(&mut harness, KeyCode::Down, 1);
++    press(&mut harness, KeyCode::Right, 2);
++    assert_eq!(highlighted_rows(&harness)[0], "ab");
++
++    press(&mut harness, KeyCode::Left, 2);
++    assert_eq!(
++        highlighted_rows(&harness),
++        vec![String::new(); LINES],
++        "back to zero width\n{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(copy(&mut harness), "");
++}
+diff --git a/crates/fresh-editor/tests/e2e/issue_3150_zero_width_hidden.rs b/crates/fresh-editor/tests/e2e/issue_3150_zero_width_hidden.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/fresh-editor/tests/e2e/issue_3150_zero_width_hidden.rs
+@@ -0,0 +1,88 @@
++//! Verifier-owned checks of the second case in issue #3150: a zero-width block selection is a
++//! column of cursors, so copying or cutting it takes no text, and nothing it leaves in the
++//! clipboard can later paste blank lines.
++
++use crate::common::harness::EditorTestHarness;
++use crossterm::event::{KeyCode, KeyModifiers};
++
++const TEXT: &str = "abcdef\nabcdef\nabcdef\n";
++
++/// `TEXT` loaded with the cursor at 1:1 and `clipboard` in the clipboard.
++fn harness(clipboard: &str) -> EditorTestHarness {
++    let mut harness = EditorTestHarness::new(100, 20).unwrap();
++    harness.load_buffer_from_text(TEXT).unwrap();
++    harness.editor_mut().set_clipboard_for_test(clipboard.to_string());
++    harness.send_key(KeyCode::Home, KeyModifiers::CONTROL).unwrap();
++    harness.render().unwrap();
++    harness
++}
++
++fn keys(harness: &mut EditorTestHarness, code: KeyCode, modifiers: KeyModifiers, times: usize) {
++    for _ in 0..times {
++        harness.send_key(code, modifiers).unwrap();
++    }
++    harness.render().unwrap();
++}
++
++fn block(harness: &mut EditorTestHarness, code: KeyCode, times: usize) {
++    keys(harness, code, KeyModifiers::ALT | KeyModifiers::SHIFT, times);
++}
++
++fn ctrl(harness: &mut EditorTestHarness, c: char) {
++    keys(harness, KeyCode::Char(c), KeyModifiers::CONTROL, 1);
++}
++
++/// Copying a zero-width block and pasting at the end of the buffer adds nothing: the copy left
++/// the (empty) clipboard alone, so there is no column of newlines to paste.
++#[test]
++fn zero_width_copy_then_paste_adds_no_blank_lines() {
++    let mut harness = harness("");
++    block(&mut harness, KeyCode::Down, 2);
++    ctrl(&mut harness, 'c');
++    keys(&mut harness, KeyCode::Esc, KeyModifiers::NONE, 1);
++    keys(&mut harness, KeyCode::End, KeyModifiers::CONTROL, 1);
++    ctrl(&mut harness, 'v');
++    assert_eq!(
++        harness.get_buffer_content().as_deref(),
++        Some(TEXT),
++        "pasting after copying a zero-width block must not insert blank lines\n{}",
++        harness.screen_to_string()
++    );
++}
++
++/// A zero-width block drawn upward, or from a column other than the first, copies nothing either.
++#[test]
++fn zero_width_blocks_in_any_direction_or_column_copy_nothing() {
++    let mut upward = harness("untouched");
++    keys(&mut upward, KeyCode::Down, KeyModifiers::NONE, 2);
++    block(&mut upward, KeyCode::Up, 2);
++    ctrl(&mut upward, 'c');
++    assert_eq!(upward.editor_mut().clipboard_content_for_test(), "untouched", "drawn upward");
++
++    let mut middle = harness("untouched");
++    keys(&mut middle, KeyCode::Right, KeyModifiers::NONE, 3);
++    block(&mut middle, KeyCode::Down, 2);
++    ctrl(&mut middle, 'c');
++    assert_eq!(middle.editor_mut().clipboard_content_for_test(), "untouched", "drawn at column 3");
++}
++
++/// With virtual space for blocks, a one-column block past a short line's end paints exactly the
++/// one cell it copies there: the painted part beyond the line end is as wide as the copy pads it.
++#[test]
++fn virtual_block_paints_past_a_short_line_only_what_it_copies() {
++    let mut config = fresh::config::Config::default();
++    config.editor.virtual_space = fresh::config::VirtualSpaceMode::Block;
++    let mut harness = EditorTestHarness::with_config(80, 24, config).unwrap();
++    harness.load_buffer_from_text("aaaa\nbb\ncccc").unwrap();
++    let (x0, y0) = harness.find_text_on_screen("aaaa").expect("first line visible");
++    keys(&mut harness, KeyCode::Right, KeyModifiers::NONE, 3);
++    block(&mut harness, KeyCode::Down, 2);
++    block(&mut harness, KeyCode::Right, 1);
++    let selection_bg = harness.editor().theme().selection_bg;
++    let painted: Vec<u16> = (x0..x0 + 8)
++        .filter(|&x| harness.get_cell_style(x, y0 + 1).is_some_and(|s| s.bg == Some(selection_bg)))
++        .collect();
++    assert_eq!(painted, vec![x0 + 3], "one column painted past `bb`\n{}", harness.screen_to_string());
++    ctrl(&mut harness, 'c');
++    assert_eq!(harness.editor_mut().clipboard_content_for_test(), "a\n \nc");
++}
+diff --git a/crates/fresh-editor/tests/e2e/issue_3150_multi_block_hidden.rs b/crates/fresh-editor/tests/e2e/issue_3150_multi_block_hidden.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/fresh-editor/tests/e2e/issue_3150_multi_block_hidden.rs
+@@ -0,0 +1,81 @@
++//! Verifier-owned check of issue #3150 with more than one block selection at once. "The highlight
++//! should align with the actual selection" holds for every block on the screen, and a zero-width
++//! block (a column of cursors, about which "nothing should change about the actual selection")
++//! never takes away what a copy of another, highlighted block takes.
++
++use crate::common::harness::EditorTestHarness;
++use crossterm::event::{KeyCode, KeyModifiers};
++
++fn keys(harness: &mut EditorTestHarness, code: KeyCode, modifiers: KeyModifiers, times: usize) {
++    for _ in 0..times {
++        harness.send_key(code, modifiers).unwrap();
++    }
++    harness.render().unwrap();
++}
++
++fn block(harness: &mut EditorTestHarness, code: KeyCode, times: usize) {
++    keys(harness, code, KeyModifiers::ALT | KeyModifiers::SHIFT, times);
++}
++
++/// Two cursors on the first line, one at each occurrence of "ab", via add-cursor-at-next-match.
++fn two_cursors_on_ab(harness: &mut EditorTestHarness) {
++    harness.send_key(KeyCode::Home, KeyModifiers::CONTROL).unwrap();
++    keys(harness, KeyCode::Char('d'), KeyModifiers::CONTROL, 2);
++}
++
++fn cursor_positions(harness: &EditorTestHarness) -> String {
++    format!("{:?}", harness.editor().active_cursors().iter().map(|(_, c)| c.position).collect::<Vec<_>>())
++}
++
++/// Copy with the given clipboard sentinel and return what the clipboard holds afterwards.
++fn copy(harness: &mut EditorTestHarness) -> String {
++    keys(harness, KeyCode::Char('c'), KeyModifiers::CONTROL, 1);
++    harness.editor_mut().clipboard_content_for_test()
++}
++
++#[test]
++fn multiple_blocks_paint_and_copy_only_their_own_columns() {
++    // Two blocks over the same rows, with virtual space: on the short middle row, the first block
++    // ends exactly at the row's end and the second lies wholly past it. Past `bb`, only the second
++    // block's two columns are highlighted; the gap between the row's end and it, which no block
++    // selects, is not.
++    let mut config = fresh::config::Config::default();
++    config.editor.virtual_space = fresh::config::VirtualSpaceMode::Block;
++    let mut painted = EditorTestHarness::with_config(80, 24, config).unwrap();
++    painted.load_buffer_from_text("ab   abxyz\nbb\ncccccccccc").unwrap();
++    let (x0, y0) = painted.find_text_on_screen("ab   abxyz").expect("first line visible");
++    two_cursors_on_ab(&mut painted);
++    block(&mut painted, KeyCode::Down, 1);
++    block(&mut painted, KeyCode::Left, 2);
++    let selection_bg = painted.editor().theme().selection_bg;
++    let columns: Vec<u16> = (x0 + 2..x0 + 12)
++        .filter(|&x| painted.get_cell_style(x, y0 + 1).is_some_and(|s| s.bg == Some(selection_bg)))
++        .map(|x| x - x0)
++        .collect();
++    assert_eq!(columns, vec![5, 6], "past `bb`, only the second block's columns are highlighted (cursors {})\n{}",
++        cursor_positions(&painted), painted.screen_to_string());
++
++    // A zero-width block beside a one-column block, in both orders: the copy still takes the
++    // one-column block's text. First the zero-width block is clamped at column 0 while the other
++    // moves left; then it is clamped at its line's end while the other moves right.
++    let mut left = EditorTestHarness::new(80, 20).unwrap();
++    left.load_buffer_from_text("ab  Qab\nab  Rab\n").unwrap();
++    left.editor_mut().set_clipboard_for_test("untouched".to_string());
++    two_cursors_on_ab(&mut left);
++    keys(&mut left, KeyCode::Left, KeyModifiers::NONE, 1);
++    let at_start = cursor_positions(&left);
++    block(&mut left, KeyCode::Down, 1);
++    block(&mut left, KeyCode::Left, 1);
++    let copied = copy(&mut left);
++    assert!(copied.contains("Q\nR"), "the one-column block's text is copied beside a zero-width block at column 0 (cursors {at_start}): {copied:?}");
++
++    let mut right = EditorTestHarness::new(80, 20).unwrap();
++    right.load_buffer_from_text("ab# ab\nab% ab\n").unwrap();
++    right.editor_mut().set_clipboard_for_test("untouched".to_string());
++    two_cursors_on_ab(&mut right);
++    let at_ends = cursor_positions(&right);
++    block(&mut right, KeyCode::Down, 1);
++    block(&mut right, KeyCode::Right, 1);
++    let copied = copy(&mut right);
++    assert!(copied.contains("#\n%"), "the one-column block's text is copied beside a zero-width block at the line's end (cursors {at_ends}): {copied:?}");
++}
+diff --git a/crates/fresh-editor/tests/e2e/mod.rs b/crates/fresh-editor/tests/e2e/mod.rs
+index 4c85b92..057d2eb 100644
+--- a/crates/fresh-editor/tests/e2e/mod.rs
++++ b/crates/fresh-editor/tests/e2e/mod.rs
+@@ -127,6 +127,9 @@ pub mod issue_3077_tab_padding_markers;
+ pub mod issue_3079_guide_and_tab_marker;
+ pub mod issue_3090_angle_brackets_not_rainbow;
+ pub mod issue_3148_block_selection_tabs;
++pub mod issue_3150_block_selection_offset;
++pub mod issue_3150_multi_block_hidden;
++pub mod issue_3150_zero_width_hidden;
+ pub mod issue_3192_scrollbar_drag_cursor;
+ pub mod issue_623_prompt_dropdown_scrollbar;
+ pub mod issue_722_inlay_hint_split_drift;
+diff --git a/crates/fresh-editor/tests/e2e/virtual_space.rs b/crates/fresh-editor/tests/e2e/virtual_space.rs
+index cf703e4..b7fe3f0 100644
+--- a/crates/fresh-editor/tests/e2e/virtual_space.rs
++++ b/crates/fresh-editor/tests/e2e/virtual_space.rs
+@@ -325,8 +325,10 @@ fn test_block_copy_stays_ragged_when_off() {
+     let clipboard = harness.editor_mut().clipboard_content_for_test();
+     // Without virtual space, the block column collapses to the short middle
+     // line's width as the selection passes through it (pre-existing
+-    // behavior), so the copy comes out empty rather than rectangular.
+-    assert_eq!(clipboard, "\n\n", "columns collapse without virtual space");
++    // behavior), leaving a zero-width rectangle. A zero-width rectangle
++    // paints nothing and selects nothing, so the copy takes nothing — it used
++    // to yield a bare `"\n\n"` that a paste turned into blank lines (#3150).
++    assert_eq!(clipboard, "", "columns collapse without virtual space");
+ }
+ 
+ /// Typing with a block selection whose left edge is past a short line pads

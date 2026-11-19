@@ -1,0 +1,69 @@
+schema_version = "1.4"
+reward_type = "bounded_continuous"
+
+artifacts = [
+  { source = "/tmp/deliverables/D1_source.tar" },
+  { source = "/logs/agent/trajectory.json" },
+]
+
+[task]
+name = "ethara/5a425bbb-837d-44b0-9b12-a00b60da66f4"
+version = "1.0.0"
+description = "Make a terminal text editor paint a block selection exactly as wide as the text a copy takes, as screenshots show it does not, and make a zero-width block copy nothing."
+authors = [{ name = "madhur.bagdare", email = "madhur.bagdare@ethara.ai" }]
+keywords = ["rust", "fresh", "terminal-editor", "block-selection", "clipboard", "rendering", "visual-bug", "screenshot", "swe-bench-multimodal-style"]
+
+[metadata]
+null_floor = 0.0
+discrimination_weight = 0.5
+platforms = ["linux/amd64", "linux/arm64"]
+category = "visual-issue-resolution"
+tags = ["block-selection", "screenshots", "multimodal"]
+
+[verifier]
+timeout_sec = 2700.0
+user = "root"
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+environment_mode = "separate"
+
+[verifier.env]
+# Optional: the rubric judge's key, supplied by the runner. Unset, the compiled tests decide alone.
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+
+[verifier.environment]
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[[verifier.collect]]
+command = "mkdir -p /tmp/deliverables && tar -C /app -cf /tmp/deliverables/D1_source.tar ."
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+user = "1000"
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 7200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+
+[upstream_provenance]
+origin = "original"
+provenance_date = "2026-10-25"
+source_kind = "public_repository"
+
+[upstream_provenance.source]
+canonical_repo = "github.com/sinelaw/fresh"
+fork_ancestry_digest = "sha256:b299b3b32069a60c011fb58dddad6a05e13411a55afe1d9fd089b74203fbd104"
+base_commit = "2648c86d51fe061c9c549173b36887023d4c3539"
+event_timestamp = "2026-09-02T18:14:46Z"

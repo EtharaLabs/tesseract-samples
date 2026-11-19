@@ -1,0 +1,77 @@
+[
+ {
+  "group": "C01",
+  "item": "C01",
+  "target": "table_sizing",
+  "names": {
+   "clipped_table_sizing_pass": 1
+  }
+ },
+ {
+  "group": "C02",
+  "item": "C02",
+  "target": "table_sizing",
+  "names": {
+   "strip_sizing_respects_clipping_in_both_directions": 1
+  }
+ },
+ {
+  "group": "C03",
+  "item": "C03",
+  "target": "table_sizing",
+  "names": {
+   "window_with_clipped_table_can_shrink": 1
+  }
+ },
+ {
+  "group": "C04",
+  "item": "C04",
+  "target": "clipping_hidden",
+  "names": {
+   "clipped_remainder_column_measures_no_wider_than_its_space": 1
+  }
+ },
+ {
+  "group": "C05",
+  "item": "C05",
+  "target": "clipping_hidden",
+  "names": {
+   "clipped_content_smaller_than_its_cell_keeps_its_own_size": 1
+  }
+ },
+ {
+  "group": "C11",
+  "item": "C11",
+  "target": "window_hidden",
+  "names": {
+   "window_with_a_multi_row_two_column_table_can_shrink": 1
+  }
+ },
+ {
+  "group": "C12",
+  "item": "C12",
+  "target": "window_hidden",
+  "names": {
+   "window_with_clipped_or_truncated_content_shrinks_again_after_growing": 1
+  }
+ },
+ {
+  "group": "C07-egui_extras",
+  "item": "C07",
+  "target": "egui_extras",
+  "names": {
+   "layout::tests::skip_space_expands_ui_without_consuming_widget_id": 1,
+   "loaders::file_loader::tests::check_convert_uri_to_path": 1,
+   "sizing::test_sizing": 1,
+   "syntax_highlighting::tests::json": 1
+  }
+ },
+ {
+  "group": "C07-table_sizing",
+  "item": "C07",
+  "target": "table_sizing",
+  "names": {
+   "automatic_columns_measure_clipped_content": 1
+  }
+ }
+]

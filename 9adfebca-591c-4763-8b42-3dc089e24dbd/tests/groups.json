@@ -1,0 +1,202 @@
+[
+ {
+  "group": "C01",
+  "item": "C01",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRange.test.ts"
+  ],
+  "names": {
+   "createRectsFromDOMRange with mixed typography > keeps smaller text before a larger run on the same line": 1
+  }
+ },
+ {
+  "group": "C02",
+  "item": "C02",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRange.test.ts"
+  ],
+  "names": {
+   "createRectsFromDOMRange with mixed typography > keeps the unique area of partially overlapping inline text": 1
+  }
+ },
+ {
+  "group": "C03",
+  "item": "C03",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts"
+  ],
+  "names": {
+   "selection highlight over mixed typography (#9184) > paints exactly the selected part of a line whose middle run is larger": 1
+  }
+ },
+ {
+  "group": "C04",
+  "item": "C04",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts"
+  ],
+  "names": {
+   "selection highlight over mixed typography (#9184) > paints exactly the second of two slightly overlapping runs in different families": 1
+  }
+ },
+ {
+  "group": "C05",
+  "item": "C05",
+  "project": "browser",
+  "files": [
+   "packages/lexical-utils/src/__tests__/unit/dedupeSelectionRects.test.ts"
+  ],
+  "names": {
+   "dedupeSelectionRects + createRectsFromDOMRange > preserves the partially overlapping pair in either order before tolerant deduplication": 1
+  }
+ },
+ {
+  "group": "C06",
+  "item": "C06",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts"
+  ],
+  "names": {
+   "selection highlight over mixed typography (#9184) > keeps the wide selected area beside a vertically shifted inline box when positioning overlay nodes": 1
+  }
+ },
+ {
+  "group": "C07",
+  "item": "C07",
+  "project": "browser",
+  "files": [
+   "packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts"
+  ],
+  "names": {
+   "syncCursorPositions awareness refresh > anchors a mixed-typography remote caret to its false focus endpoint": 1
+  }
+ },
+ {
+  "group": "C08",
+  "item": "C08",
+  "project": "browser",
+  "files": [
+   "packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts"
+  ],
+  "names": {
+   "syncCursorPositions awareness refresh > anchors a mixed-typography remote caret to its true focus endpoint": 1
+  }
+ },
+ {
+  "group": "C09",
+  "item": "C09",
+  "project": "browser",
+  "files": [
+   "packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts"
+  ],
+  "names": {
+   "syncCursorPositions awareness refresh > keeps a v2 caret positioned through paragraph focus with highlight=true": 1
+  }
+ },
+ {
+  "group": "C10",
+  "item": "C10",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts"
+  ],
+  "names": {
+   "selection highlight over mixed typography (#9184) > paints exactly a selection that wraps across lines of mixed sizes": 1
+  }
+ },
+ {
+  "group": "C11-1",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts"
+  ],
+  "names": {
+   "selection highlight over mixed typography (#9184) > keeps one of two identical rectangles a range reports": 1
+  }
+ },
+ {
+  "group": "C11-2",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRange.test.ts"
+  ],
+  "names": {
+   "createRectsFromDOMRange with mixed typography > keeps mixed-size selections across wrapped ltr lines": 1,
+   "createRectsFromDOMRange with mixed typography > keeps mixed-size selections across wrapped rtl lines": 1,
+   "createRectsFromDOMRange with mixed typography > keeps text coverage when an overlapping inline box sits one pixel lower": 1,
+   "createRectsFromDOMRange with mixed typography > keeps text in different font families: Arial and Trebuchet MS": 1,
+   "createRectsFromDOMRange with mixed typography > keeps text in different font families: monospace and serif": 1,
+   "createRectsFromDOMRange with mixed typography > still removes duplicate inline rectangles and full-width block rectangles": 1
+  }
+ },
+ {
+  "group": "C11-3",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-selection/src/__tests__/browser/dedupeSelectionRectsUnderpaint.test.ts"
+  ],
+  "names": {
+   "dedupeSelectionRects under-paints real content for overlapping inline boxes > drops the wider rect that uniquely covers part of the selection": 1
+  }
+ },
+ {
+  "group": "C11-4",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-utils/src/__tests__/unit/dedupeSelectionRects.test.ts"
+  ],
+  "names": {
+   "dedupeSelectionRects + createRectsFromDOMRange > createRectsFromDOMRange leaves the contained pair (its adjacent-only pass does not catch it)": 1,
+   "dedupeSelectionRects + createRectsFromDOMRange > dedupeSelectionRects collapses that survivor pair to the text-hugging rect": 1,
+   "dedupeSelectionRects + createRectsFromDOMRange > keeps the smaller (text) rect by design \u2014 keeping the wider one re-introduces the #7106 extra-area paint": 1,
+   "dedupeSelectionRects > does not clip a wide rect (e.g. trailing whitespace) against a disjoint narrower row": 1,
+   "dedupeSelectionRects > drops zero-area rects": 1,
+   "dedupeSelectionRects > keeps every row of a ragged multi-row selection (varying offsets, e.g. RTL)": 1,
+   "dedupeSelectionRects > keeps horizontally disjoint rects on the same row (no false containment)": 1,
+   "dedupeSelectionRects > keeps one of two identical rects (the doubled-opacity duplicate)": 1,
+   "dedupeSelectionRects > keeps the smaller rect regardless of input order": 1,
+   "dedupeSelectionRects > keeps the smaller text rect when a wider rect contains it (#7106 extra area)": 1,
+   "dedupeSelectionRects > preserves genuine multi-line rects (different rows are not contained)": 1,
+   "dedupeSelectionRects > returns empty for an empty list": 1,
+   "dedupeSelectionRects > treats near-identical rects within 1px as duplicates": 1
+  }
+ },
+ {
+  "group": "C11-5",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts"
+  ],
+  "names": {
+   "syncCursorPositions awareness refresh > a recoloured peer has its ::highlight() rule recoloured": 1,
+   "syncCursorPositions awareness refresh > a recoloured peer has its rendered caret recoloured": 1,
+   "syncCursorPositions awareness refresh > a renamed peer has its rendered caret label updated": 1,
+   "syncCursorPositions awareness refresh > an unchanged peer keeps the same rendered caret": 1,
+   "syncCursorPositions awareness refresh > keeps a v2 caret positioned through paragraph focus with highlight=false": 1,
+   "syncCursorPositions awareness refresh > keeps a v2 caret positioned through root focus with highlight=false": 1
+  }
+ },
+ {
+  "group": "C11-6",
+  "item": "C11",
+  "project": "browser",
+  "files": [
+   "packages/lexical-yjs/src/__tests__/browser/SyncCursorsHighlightSheet.test.ts"
+  ],
+  "names": {
+   "getCursorHighlightSheet > adopts the sheet into the document for a light-DOM editor": 1,
+   "getCursorHighlightSheet > does not duplicate the sheet on repeated calls in the same scope": 1,
+   "getCursorHighlightSheet > re-homes the cached sheet when the editor root moves into a shadow root": 1
+  }
+ }
+]
