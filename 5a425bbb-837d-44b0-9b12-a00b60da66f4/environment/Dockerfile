@@ -22,6 +22,7 @@ RUN rm -f /etc/apt/sources.list.d/debian.sources.dpkg-dist \
  && apt-get -o Acquire::Check-Valid-Until=false update \
  && apt-get install -y --no-install-recommends \
       chromium=155.0.8059.39-1~deb12u1 \
+      nodejs \
       patch=2.7.6-7 \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 agent \

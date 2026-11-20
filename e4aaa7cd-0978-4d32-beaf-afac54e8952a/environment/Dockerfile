@@ -26,6 +26,7 @@ RUN rm -f /etc/apt/sources.list.d/debian.sources.dpkg-dist \
       libgtk-3-dev=3.24.38-2~deb12u3 \
       chromium=155.0.8059.39-1~deb12u1 \
       ffmpeg=7:5.1.9-0+deb12u1 \
+      nodejs \
       patch=2.7.6-7 \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 agent \
