@@ -1,1 +1,0 @@
-{"file":"packages/lexical-yjs/src/__tests__/browser/SyncCursorsAwarenessRefresh.test.ts","mac":"7bc9337b2a3f252020ae9a2436160740946925677bee85022629ac00094f3d93","name":"syncCursorPositions awareness refresh > keeps a v2 caret positioned through paragraph focus with highlight=true"}

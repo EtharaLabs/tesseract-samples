@@ -1,1 +1,0 @@
-{"file":"packages/lexical-selection/src/__tests__/browser/dedupeSelectionRectsUnderpaint.test.ts","mac":"b1d742c5e99673c03a2c758c6ce2023c72d06be61aae8b238d09d8c75f453e8a","name":"dedupeSelectionRects under-paints real content for overlapping inline boxes > drops the wider rect that uniquely covers part of the selection"}

@@ -1,6 +1,0 @@
-warning: fresh-editor-core@0.4.10: Generated locale options with 15 locales
-warning: fresh-editor-core@0.4.10: Generated 8 builtin themes
-warning: fresh-editor-core@0.4.10: Generated syntax packdump: 147 syntaxes (72 embedded)
-warning: fresh-editor@0.4.10: Generated plugins hash: 9a3d3d5edc5e2a29
-   Compiling fresh-editor v0.4.10 (/tmp/graded/crates/fresh-editor)
-    Finished `test` profile [unoptimized] target(s) in 1m 05s

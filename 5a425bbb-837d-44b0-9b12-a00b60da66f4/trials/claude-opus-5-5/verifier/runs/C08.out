@@ -1,6 +1,0 @@
-
-running 1 test
-test e2e::issue_3148_block_selection_tabs::block_selection_ends_at_the_cursor_with_a_leading_tab ... ]12;#ffffffok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4925 filtered out; finished in 0.11s
-

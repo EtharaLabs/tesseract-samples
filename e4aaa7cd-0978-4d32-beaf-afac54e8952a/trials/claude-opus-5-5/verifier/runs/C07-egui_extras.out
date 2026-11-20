@@ -1,9 +1,0 @@
-
-running 4 tests
-test layout::tests::skip_space_expands_ui_without_consuming_widget_id ... ok
-test loaders::file_loader::tests::check_convert_uri_to_path ... ok
-test sizing::test_sizing ... ok
-test syntax_highlighting::tests::json ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-

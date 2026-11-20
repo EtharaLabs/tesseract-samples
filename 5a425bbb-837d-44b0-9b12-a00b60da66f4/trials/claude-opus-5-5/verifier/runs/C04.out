@@ -1,6 +1,0 @@
-
-running 1 test
-test e2e::issue_3150_block_selection_offset::extending_left_keeps_the_widths_matching ... ]12;#ffffff]52;c;YWJj\ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4925 filtered out; finished in 0.14s
-

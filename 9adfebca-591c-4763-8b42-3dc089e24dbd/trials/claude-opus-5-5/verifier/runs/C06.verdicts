@@ -1,1 +1,0 @@
-{"file":"packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts","mac":"4fd0603271b714d51dccda0f9f1e36e124fb3e13735de8f3c0c57e773f86e66a","name":"selection highlight over mixed typography (#9184) > keeps the wide selected area beside a vertically shifted inline box when positioning overlay nodes"}

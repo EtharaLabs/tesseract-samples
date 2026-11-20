@@ -1,1 +1,0 @@
-{"file":"packages/lexical-selection/src/__tests__/browser/HiddenSelectionCoverage.test.ts","mac":"be1d41e22c3d7856b0a469213f0c9d7d4aaca7ee9fbb05d8300f2bd9140fdae0","name":"selection highlight over mixed typography (#9184) > paints exactly the selected part of a line whose middle run is larger"}
