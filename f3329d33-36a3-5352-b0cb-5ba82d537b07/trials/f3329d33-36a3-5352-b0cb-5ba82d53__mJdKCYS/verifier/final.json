@@ -1,5 +1,5 @@
 {
- "earned": 26.0,
+ "earned": 31.0,
  "failed_gates": [],
  "items": {
   "C01": {
@@ -118,7 +118,8 @@
   },
   "J01": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 1.0,
    "weight": 3
   },
   "J02": {
@@ -128,7 +129,8 @@
   },
   "J03": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 1.0,
    "weight": 1
   },
   "J04": {
@@ -143,12 +145,14 @@
   },
   "J06": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 1.0,
    "weight": 1
   },
   "J07": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 0.0,
    "weight": -5
   },
   "J08": {
@@ -158,21 +162,24 @@
   },
   "J10": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 0.0,
    "weight": -3
   },
   "J11": {
    "mode": "judged",
-   "scored": false,
+   "scored": true,
+   "value": 0.0,
    "weight": -1
   }
  },
- "judge_outcome": "failed",
+ "judge_outcome": "partial",
  "judge_skipped": [],
  "pass_at": 0.7,
  "passed": false,
- "positive_weight": 60.0,
- "reward": 0.4333,
- "score": 0.4333,
+ "positive_weight": 65.0,
+ "reward": 0.4769,
+ "rubric": 1.0,
+ "score": 0.4769,
  "tests": 0.4333
 }
