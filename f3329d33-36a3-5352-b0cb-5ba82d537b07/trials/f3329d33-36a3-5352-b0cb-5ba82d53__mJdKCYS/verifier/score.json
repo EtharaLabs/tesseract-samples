@@ -1,0 +1,107 @@
+{
+ "compiled": {
+  "C01": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C02": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C03": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C04": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C05": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 5
+  },
+  "C06": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 5
+  },
+  "C07": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C08": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": -5
+  },
+  "C09": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": -3
+  },
+  "C10": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": -1
+  },
+  "C11": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C12": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C13": {
+   "undecided": false,
+   "value": 0.0,
+   "weight": 3
+  },
+  "C14": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C15": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C16": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C17": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C18": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  },
+  "C19": {
+   "undecided": false,
+   "value": 1.0,
+   "weight": 3
+  }
+ },
+ "gates": {
+  "Z01-changed": 1,
+  "Z02-integrity": 1,
+  "Z03-untampered": 1,
+  "Z04-results-complete": 1,
+  "Z05-trajectory-present": 1
+ },
+ "stage": 1
+}

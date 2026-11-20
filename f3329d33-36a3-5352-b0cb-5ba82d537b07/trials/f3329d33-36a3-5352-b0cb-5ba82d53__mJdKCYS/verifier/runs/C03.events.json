@@ -1,0 +1,26 @@
+{"Time":"2026-11-20T10:38:30.025649538Z","Action":"start","Package":"fyne.io/fyne/v2/widget"}
+{"Time":"2026-11-20T10:38:30.042038044Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments"}
+{"Time":"2026-11-20T10:38:30.042059382Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments","Output":"=== RUN   TestText_Truncate_Segments\n"}
+{"Time":"2026-11-20T10:38:30.04219016Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis"}
+{"Time":"2026-11-20T10:38:30.042199325Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"=== RUN   TestText_Truncate_Segments/Ellipsis\n"}
+{"Time":"2026-11-20T10:38:30.046494527Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"    richtext_test.go:1301: \n"}
+{"Time":"2026-11-20T10:38:30.046498538Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \tError Trace:\t/tmp/graded/widget/richtext_test.go:1301\n"}
+{"Time":"2026-11-20T10:38:30.046503093Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \tError:      \tNot equal: \n"}
+{"Time":"2026-11-20T10:38:30.046505374Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \texpected: []string{\"Normal \", \"Bold\", \" …\", \"second line of …\"}\n"}
+{"Time":"2026-11-20T10:38:30.046507969Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \tactual  : []string{\"Normal \", \"Bold\", \" …\", \"s…\"}\n"}
+{"Time":"2026-11-20T10:38:30.046511346Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t\n"}
+{"Time":"2026-11-20T10:38:30.046513239Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \tDiff:\n"}
+{"Time":"2026-11-20T10:38:30.046515199Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t--- Expected\n"}
+{"Time":"2026-11-20T10:38:30.046517106Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t+++ Actual\n"}
+{"Time":"2026-11-20T10:38:30.046518926Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t@@ -4,3 +4,3 @@\n"}
+{"Time":"2026-11-20T10:38:30.046522118Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t  (string) (len=4) \" …\",\n"}
+{"Time":"2026-11-20T10:38:30.046524132Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t- (string) (len=18) \"second line of …\"\n"}
+{"Time":"2026-11-20T10:38:30.046525997Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t+ (string) (len=4) \"s…\"\n"}
+{"Time":"2026-11-20T10:38:30.046527771Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \t            \t }\n"}
+{"Time":"2026-11-20T10:38:30.046529588Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"        \tTest:       \tTestText_Truncate_Segments/Ellipsis\n"}
+{"Time":"2026-11-20T10:38:30.046534565Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Output":"--- FAIL: TestText_Truncate_Segments/Ellipsis (0.00s)\n"}
+{"Time":"2026-11-20T10:38:30.046536826Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments/Ellipsis","Elapsed":0}
+{"Time":"2026-11-20T10:38:30.046546781Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments","Output":"--- FAIL: TestText_Truncate_Segments (0.00s)\n"}
+{"Time":"2026-11-20T10:38:30.046549073Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_Segments","Elapsed":0}
+{"Time":"2026-11-20T10:38:30.046594852Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Output":"FAIL\n"}
+{"Time":"2026-11-20T10:38:30.046802326Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Elapsed":0.021}

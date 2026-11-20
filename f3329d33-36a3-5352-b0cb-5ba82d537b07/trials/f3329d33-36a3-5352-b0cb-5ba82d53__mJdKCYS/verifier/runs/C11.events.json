@@ -1,0 +1,49 @@
+{"Time":"2026-11-20T10:38:37.142755858Z","Action":"start","Package":"fyne.io/fyne/v2/widget"}
+{"Time":"2026-11-20T10:38:37.159535515Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut"}
+{"Time":"2026-11-20T10:38:37.159573822Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut","Output":"=== RUN   TestText_Truncate_InlineObjectAfterCut\n"}
+{"Time":"2026-11-20T10:38:37.15958654Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip"}
+{"Time":"2026-11-20T10:38:37.159589333Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"=== RUN   TestText_Truncate_InlineObjectAfterCut/Clip\n"}
+{"Time":"2026-11-20T10:38:37.159854381Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"    richtext_truncate_hidden_test.go:48: \n"}
+{"Time":"2026-11-20T10:38:37.159856883Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \tError Trace:\t/tmp/graded/widget/richtext_truncate_hidden_test.go:48\n"}
+{"Time":"2026-11-20T10:38:37.159860479Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \tError:      \tNot equal: \n"}
+{"Time":"2026-11-20T10:38:37.159862671Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \texpected: []string{\"Long text th\", \"next line\"}\n"}
+{"Time":"2026-11-20T10:38:37.159864849Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \tactual  : []string{\"Long text that will be cut[ ]  tail\", \"\"}\n"}
+{"Time":"2026-11-20T10:38:37.159866931Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t\n"}
+{"Time":"2026-11-20T10:38:37.159870148Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \tDiff:\n"}
+{"Time":"2026-11-20T10:38:37.159872039Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t--- Expected\n"}
+{"Time":"2026-11-20T10:38:37.159873921Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t+++ Actual\n"}
+{"Time":"2026-11-20T10:38:37.159875721Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t@@ -1,4 +1,4 @@\n"}
+{"Time":"2026-11-20T10:38:37.159877572Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t ([]string) (len=2) {\n"}
+{"Time":"2026-11-20T10:38:37.159879582Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t- (string) (len=12) \"Long text th\",\n"}
+{"Time":"2026-11-20T10:38:37.159881421Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t- (string) (len=9) \"next line\"\n"}
+{"Time":"2026-11-20T10:38:37.159883315Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t+ (string) (len=35) \"Long text that will be cut[ ]  tail\",\n"}
+{"Time":"2026-11-20T10:38:37.159885209Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t+ (string) \"\"\n"}
+{"Time":"2026-11-20T10:38:37.159887036Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \t            \t }\n"}
+{"Time":"2026-11-20T10:38:37.159894761Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"        \tTest:       \tTestText_Truncate_InlineObjectAfterCut/Clip\n"}
+{"Time":"2026-11-20T10:38:37.159901849Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Output":"--- FAIL: TestText_Truncate_InlineObjectAfterCut/Clip (0.00s)\n"}
+{"Time":"2026-11-20T10:38:37.159904091Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Clip","Elapsed":0}
+{"Time":"2026-11-20T10:38:37.159909134Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis"}
+{"Time":"2026-11-20T10:38:37.159910861Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"=== RUN   TestText_Truncate_InlineObjectAfterCut/Ellipsis\n"}
+{"Time":"2026-11-20T10:38:37.160183858Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"    richtext_truncate_hidden_test.go:48: \n"}
+{"Time":"2026-11-20T10:38:37.160185808Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \tError Trace:\t/tmp/graded/widget/richtext_truncate_hidden_test.go:48\n"}
+{"Time":"2026-11-20T10:38:37.160187726Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \tError:      \tNot equal: \n"}
+{"Time":"2026-11-20T10:38:37.160189587Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \texpected: []string{\"Long text t…\", \"next line\"}\n"}
+{"Time":"2026-11-20T10:38:37.160192052Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \tactual  : []string{\"Long text that will be cut[ ]  tail\", \"…\"}\n"}
+{"Time":"2026-11-20T10:38:37.160196969Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t\n"}
+{"Time":"2026-11-20T10:38:37.160198803Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \tDiff:\n"}
+{"Time":"2026-11-20T10:38:37.160200699Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t--- Expected\n"}
+{"Time":"2026-11-20T10:38:37.160202543Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t+++ Actual\n"}
+{"Time":"2026-11-20T10:38:37.160204322Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t@@ -1,4 +1,4 @@\n"}
+{"Time":"2026-11-20T10:38:37.160206066Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t ([]string) (len=2) {\n"}
+{"Time":"2026-11-20T10:38:37.160207896Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t- (string) (len=14) \"Long text t…\",\n"}
+{"Time":"2026-11-20T10:38:37.16020982Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t- (string) (len=9) \"next line\"\n"}
+{"Time":"2026-11-20T10:38:37.160211742Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t+ (string) (len=35) \"Long text that will be cut[ ]  tail\",\n"}
+{"Time":"2026-11-20T10:38:37.16021533Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t+ (string) (len=3) \"…\"\n"}
+{"Time":"2026-11-20T10:38:37.160217214Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \t            \t }\n"}
+{"Time":"2026-11-20T10:38:37.160219086Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"        \tTest:       \tTestText_Truncate_InlineObjectAfterCut/Ellipsis\n"}
+{"Time":"2026-11-20T10:38:37.160222213Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Output":"--- FAIL: TestText_Truncate_InlineObjectAfterCut/Ellipsis (0.00s)\n"}
+{"Time":"2026-11-20T10:38:37.160224232Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut/Ellipsis","Elapsed":0}
+{"Time":"2026-11-20T10:38:37.160227793Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut","Output":"--- FAIL: TestText_Truncate_InlineObjectAfterCut (0.00s)\n"}
+{"Time":"2026-11-20T10:38:37.160229887Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_InlineObjectAfterCut","Elapsed":0}
+{"Time":"2026-11-20T10:38:37.160261511Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Output":"FAIL\n"}
+{"Time":"2026-11-20T10:38:37.160458683Z","Action":"fail","Package":"fyne.io/fyne/v2/widget","Elapsed":0.018}

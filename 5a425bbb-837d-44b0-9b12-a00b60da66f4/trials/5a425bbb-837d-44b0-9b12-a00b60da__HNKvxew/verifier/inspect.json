@@ -1,0 +1,20 @@
+{
+ "added": [
+  "crates/fresh-editor/tests/e2e/block_selection_half_open.rs"
+ ],
+ "changed": true,
+ "debug_leftovers": [],
+ "deleted": [],
+ "edited_existing_tests": [],
+ "edited_manifests": [],
+ "integrity_violations": [],
+ "modified": [
+  "crates/fresh-editor/src/app/clipboard.rs",
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/cells.rs",
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs",
+  "crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs",
+  "crates/fresh-editor/tests/e2e/mod.rs",
+  "docs/visual-regression/screenshots/Comprehensive_UI_A_01_state_a.svg",
+  "docs/visual-regression/screenshots/Comprehensive_UI_B_01_state_b.svg"
+ ]
+}

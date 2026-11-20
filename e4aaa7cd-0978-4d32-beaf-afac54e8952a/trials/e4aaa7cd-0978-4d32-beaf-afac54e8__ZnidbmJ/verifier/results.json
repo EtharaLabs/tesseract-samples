@@ -1,0 +1,55 @@
+{
+ "complete": true,
+ "forged": [],
+ "missing": [],
+ "results": [
+  {
+   "name": "automatic_columns_measure_clipped_content",
+   "success": true
+  },
+  {
+   "name": "clipped_content_smaller_than_its_cell_keeps_its_own_size",
+   "success": true
+  },
+  {
+   "name": "clipped_remainder_column_measures_no_wider_than_its_space",
+   "success": true
+  },
+  {
+   "name": "clipped_table_sizing_pass",
+   "success": true
+  },
+  {
+   "name": "layout::tests::skip_space_expands_ui_without_consuming_widget_id",
+   "success": true
+  },
+  {
+   "name": "loaders::file_loader::tests::check_convert_uri_to_path",
+   "success": true
+  },
+  {
+   "name": "sizing::test_sizing",
+   "success": true
+  },
+  {
+   "name": "strip_sizing_respects_clipping_in_both_directions",
+   "success": true
+  },
+  {
+   "name": "syntax_highlighting::tests::json",
+   "success": true
+  },
+  {
+   "name": "window_with_a_multi_row_two_column_table_can_shrink",
+   "success": false
+  },
+  {
+   "name": "window_with_clipped_or_truncated_content_shrinks_again_after_growing",
+   "success": false
+  },
+  {
+   "name": "window_with_clipped_table_can_shrink",
+   "success": false
+  }
+ ]
+}

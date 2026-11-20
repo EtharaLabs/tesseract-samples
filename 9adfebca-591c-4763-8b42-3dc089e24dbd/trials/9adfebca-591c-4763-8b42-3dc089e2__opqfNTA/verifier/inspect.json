@@ -1,0 +1,17 @@
+{
+ "added": [
+  "packages/lexical-selection/src/__tests__/browser/createRectsFromDOMRangeMixedFonts.test.ts",
+  "packages/lexical-utils/src/__tests__/browser/positionNodeOnRangeMixedFonts.test.ts",
+  "packages/lexical-yjs/src/__tests__/browser/SyncCursorsMixedFontCaret.test.ts"
+ ],
+ "changed": true,
+ "debug_leftovers": [],
+ "deleted": [],
+ "edited_existing_tests": [],
+ "edited_manifests": [],
+ "integrity_violations": [],
+ "modified": [
+  "packages/lexical-selection/src/utils.ts",
+  "packages/lexical-yjs/src/SyncCursors.ts"
+ ]
+}

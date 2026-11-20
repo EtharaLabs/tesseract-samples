@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "5a425bbb-837d-44b0-9b12-a00b60da66f4"
+    },
+    "trial_name": "5a425bbb-837d-44b0-9b12-a00b60da__HNKvxew",
+    "trials_dir": "jobs/5a42",
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-opus-5-5",
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ]
+    },
+    "job_id": "b16c400c-e7c5-4876-b588-6ebcba29fade"
+}

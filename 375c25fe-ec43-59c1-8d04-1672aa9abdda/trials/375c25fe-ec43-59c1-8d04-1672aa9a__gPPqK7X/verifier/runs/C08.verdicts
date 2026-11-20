@@ -1,0 +1,7 @@
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"324bbe9599bafec8c7d9ba238d59805bb3a3f54b5c9e1007b0cce5249ee3af3c","name":"flow chart creation > create multiple successor nodes at once"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"d6eea632c22f696a3972d2090ccb8c0d189babd0db261d33e9f843fb98847c4d","name":"flow chart creation > when directions are changed, only the last same directions will apply"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"b2d7106ea81053cd65212ce4a679a87f8f4fd7de3d8d7e3c98bc767aa011ed34","name":"flow chart creation > when escaped, no nodes will be created"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"426a36d6b14d6e280152019fa9f005c3842a9c12a23d31c63f41c0e599625bd9","name":"flow chart creation > create nodes one at a time"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"1966fd48e08a534fd21e9a26b28e12a18eadae0f9bd6aaa44d4fe9a0d43a987f","name":"flow chart navigation > single node at each level"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"d4dafc1bf0e01a85353270c08e331c4819e45a971bdf1d41ab507e1181410907","name":"flow chart navigation > multiple nodes at each level"}
+{"file":"packages/element/tests/flowchart.test.tsx","mac":"ee76c75a24af8965286ea63fb20ed6f70d2de0f397cf79046be62f57ce51ada0","name":"flow chart navigation > take the most obvious link when possible"}

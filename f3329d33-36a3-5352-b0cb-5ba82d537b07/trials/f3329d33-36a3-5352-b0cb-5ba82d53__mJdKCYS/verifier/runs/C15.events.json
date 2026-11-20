@@ -1,0 +1,7 @@
+{"Time":"2026-11-20T10:38:37.628224757Z","Action":"start","Package":"fyne.io/fyne/v2/widget"}
+{"Time":"2026-11-20T10:38:37.645323238Z","Action":"run","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_RendererParagraphSpacing"}
+{"Time":"2026-11-20T10:38:37.645366258Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_RendererParagraphSpacing","Output":"=== RUN   TestText_Truncate_RendererParagraphSpacing\n"}
+{"Time":"2026-11-20T10:38:37.649732256Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_RendererParagraphSpacing","Output":"--- PASS: TestText_Truncate_RendererParagraphSpacing (0.00s)\n"}
+{"Time":"2026-11-20T10:38:37.649738148Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Test":"TestText_Truncate_RendererParagraphSpacing","Elapsed":0}
+{"Time":"2026-11-20T10:38:37.64980155Z","Action":"output","Package":"fyne.io/fyne/v2/widget","Output":"PASS\n"}
+{"Time":"2026-11-20T10:38:37.650010115Z","Action":"pass","Package":"fyne.io/fyne/v2/widget","Elapsed":0.022}

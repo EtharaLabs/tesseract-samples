@@ -1,0 +1,20 @@
+
+running 1 test
+test e2e::issue_3150_zero_width_hidden::zero_width_blocks_in_any_direction_or_column_copy_nothing ... ]12;#ffffff]52;c;Cgo=\FAILED
+
+failures:
+
+---- e2e::issue_3150_zero_width_hidden::zero_width_blocks_in_any_direction_or_column_copy_nothing stdout ----
+
+thread 'e2e::issue_3150_zero_width_hidden::zero_width_blocks_in_any_direction_or_column_copy_nothing' (1045) panicked at crates/fresh-editor/tests/e2e/issue_3150_zero_width_hidden.rs:60:5:
+assertion `left == right` failed: drawn upward
+  left: "\n\n"
+ right: "untouched"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    e2e::issue_3150_zero_width_hidden::zero_width_blocks_in_any_direction_or_column_copy_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4925 filtered out; finished in 0.13s
+

@@ -1,0 +1,3031 @@
+{
+ "complete": true,
+ "forged": [],
+ "missing": [],
+ "results": [
+  {
+   "name": "TestAccordion",
+   "success": true
+  },
+  {
+   "name": "TestAccordionRenderer_AddRemove",
+   "success": true
+  },
+  {
+   "name": "TestAccordionRenderer_Layout",
+   "success": true
+  },
+  {
+   "name": "TestAccordionRenderer_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Append",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Close",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_CloseAll",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Layout",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Layout_Expanded",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_MinSize_ChangeItems",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Open",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_OpenAll",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Prepend",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Remove",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_RemoveIndex",
+   "success": true
+  },
+  {
+   "name": "TestAccordion_Toggle",
+   "success": true
+  },
+  {
+   "name": "TestActivity_Animation",
+   "success": true
+  },
+  {
+   "name": "TestActivity_Start",
+   "success": true
+  },
+  {
+   "name": "TestActivity_StaticEllipsisLayout",
+   "success": true
+  },
+  {
+   "name": "TestActivity_Stop",
+   "success": true
+  },
+  {
+   "name": "TestApplyThemeCalled",
+   "success": true
+  },
+  {
+   "name": "TestApplyThemeCalledChild",
+   "success": true
+  },
+  {
+   "name": "TestBasicBinder",
+   "success": true
+  },
+  {
+   "name": "TestButtonCompatImportance",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_CornerRadius",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_Layout",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_Layout_NoText",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_Layout_Stretch",
+   "success": true
+  },
+  {
+   "name": "TestButtonRenderer_TapAnimation",
+   "success": true
+  },
+  {
+   "name": "TestButton_ChangeTheme",
+   "success": true
+  },
+  {
+   "name": "TestButton_Cursor",
+   "success": true
+  },
+  {
+   "name": "TestButton_Disable",
+   "success": true
+  },
+  {
+   "name": "TestButton_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestButton_DisabledColor",
+   "success": true
+  },
+  {
+   "name": "TestButton_DisabledIcon",
+   "success": true
+  },
+  {
+   "name": "TestButton_DisabledIconChangeUsingSetIcon",
+   "success": true
+  },
+  {
+   "name": "TestButton_DisabledIconChangedDirectly",
+   "success": true
+  },
+  {
+   "name": "TestButton_Enable",
+   "success": true
+  },
+  {
+   "name": "TestButton_Focus",
+   "success": true
+  },
+  {
+   "name": "TestButton_Hover_Math",
+   "success": true
+  },
+  {
+   "name": "TestButton_Layout",
+   "success": true
+  },
+  {
+   "name": "TestButton_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestButton_MinSize_Icon",
+   "success": true
+  },
+  {
+   "name": "TestButton_SetText",
+   "success": true
+  },
+  {
+   "name": "TestButton_Style",
+   "success": true
+  },
+  {
+   "name": "TestButton_Tapped",
+   "success": true
+  },
+  {
+   "name": "TestButton_Tapped_Unfocus",
+   "success": true
+  },
+  {
+   "name": "TestCard_Layout",
+   "success": true
+  },
+  {
+   "name": "TestCard_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestCard_Refresh",
+   "success": true
+  },
+  {
+   "name": "TestCard_SetContent",
+   "success": true
+  },
+  {
+   "name": "TestCard_SetImage",
+   "success": true
+  },
+  {
+   "name": "TestCheckChecked",
+   "success": true
+  },
+  {
+   "name": "TestCheckGroup_FocusRendering",
+   "success": true
+  },
+  {
+   "name": "TestCheckGroup_Layout",
+   "success": true
+  },
+  {
+   "name": "TestCheckGroup_ManipulateOptions",
+   "success": true
+  },
+  {
+   "name": "TestCheckGroup_ToggleSelectionWithSpaceKey",
+   "success": true
+  },
+  {
+   "name": "TestCheckIsDisabledByDefault",
+   "success": true
+  },
+  {
+   "name": "TestCheckIsEnabledAfterUpdating",
+   "success": true
+  },
+  {
+   "name": "TestCheckRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestCheckSize",
+   "success": true
+  },
+  {
+   "name": "TestCheckStateIsCorrectAfterMultipleUpdates",
+   "success": true
+  },
+  {
+   "name": "TestCheckUnChecked",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Binding",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Disable",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestCheck_DisabledWhenChecked",
+   "success": true
+  },
+  {
+   "name": "TestCheck_DisabledWhenUnchecked",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Enable",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Focused",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestCheck_HoveredOutsideActiveArea",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Layout",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Resize",
+   "success": true
+  },
+  {
+   "name": "TestCheck_SetText",
+   "success": true
+  },
+  {
+   "name": "TestCheck_Tapped",
+   "success": true
+  },
+  {
+   "name": "TestCheck_TappedOutsideActiveArea",
+   "success": true
+  },
+  {
+   "name": "TestCheck_TypedRune",
+   "success": true
+  },
+  {
+   "name": "TestDiffSegments",
+   "success": true
+  },
+  {
+   "name": "TestDiffSegments_Repeated",
+   "success": true
+  },
+  {
+   "name": "TestDiffSegments_Split",
+   "success": true
+  },
+  {
+   "name": "TestEntryCursorAnim",
+   "success": true
+  },
+  {
+   "name": "TestEntryMultiline_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestEntryMultiline_SetMinRowsVisible",
+   "success": true
+  },
+  {
+   "name": "TestEntry_AlwaysShowValidationError_WithValidator_Error",
+   "success": true
+  },
+  {
+   "name": "TestEntry_AlwaysShowValidationError_WithValidator_Success",
+   "success": true
+  },
+  {
+   "name": "TestEntry_AlwaysShowValidationError_WithoutValidator_Error",
+   "success": true
+  },
+  {
+   "name": "TestEntry_AlwaysShowValidationError_WithoutValidator_Success",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Append",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Backspace_AfterMiddleEdit",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Binding",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Binding_Bounce",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Binding_Replace",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CallbackLocking",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CarriageReturn",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ClearSelection",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Clicked",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ContentSizeAndPlacementWithIcon",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Control_DeleteWord",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Control_Word",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Cursor",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorColumn",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorColumn_Ends",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorColumn_Jump",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorColumn_Wrap",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorPasswordRevealer",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorPosition",
+   "success": true
+  },
+  {
+   "name": "TestEntry_CursorRow",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Disable_KeyDown",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Disable_OnFocus",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Disableable",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DoubleTapped",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DoubleTapped_AfterCol",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DragSelect",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DragSelectEmpty",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DragSelectLargeStep",
+   "success": true
+  },
+  {
+   "name": "TestEntry_DragSelectWithScroll",
+   "success": true
+  },
+  {
+   "name": "TestEntry_EmptySelection",
+   "success": true
+  },
+  {
+   "name": "TestEntry_EraseSelection",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ExpandSelectionForDoubleTap",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ExpandSelectionWithWordSeparators",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Focus",
+   "success": true
+  },
+  {
+   "name": "TestEntry_FocusWithPopUp",
+   "success": true
+  },
+  {
+   "name": "TestEntry_HidePopUpOnEntry",
+   "success": true
+  },
+  {
+   "name": "TestEntry_IconSizeAndPlacement",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Icon_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Icon_MinSize_IncreasesWidth",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Icon_ReplaceAndRemove",
+   "success": true
+  },
+  {
+   "name": "TestEntry_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestEntry_MouseClickAndDragOutsideText",
+   "success": true
+  },
+  {
+   "name": "TestEntry_MouseDownOnSelect",
+   "success": true
+  },
+  {
+   "name": "TestEntry_MultilineSelect",
+   "success": true
+  },
+  {
+   "name": "TestEntry_MultilineWrapping_DeleteWithBackspace",
+   "success": true
+  },
+  {
+   "name": "TestEntry_NotEmptyValidator",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Notify",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnCopy",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnCopy_Password",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnCut",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnCut_Password",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_Backspace",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_BackspaceBeyondText",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_BackspaceBeyondTextAndNewLine",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_BackspaceNewline",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_BackspaceUnicode",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_Delete",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_DeleteBeyondText",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_DeleteNewline",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_HomeEnd",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_Insert",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnKeyDown_Newline",
+   "success": true
+  },
+  {
+   "name": "TestEntry_OnPaste",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PageUpDown",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Password_Extended_CreateRenderer",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PasteFromClipboard",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PasteFromClipboardValidation",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PasteFromClipboard_MultilineWrapping",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PasteOverSelection",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PasteUnicode",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Placeholder",
+   "success": true
+  },
+  {
+   "name": "TestEntry_PlaceholderTextStyle",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Select",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectAll",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectAll_EmptyEntry",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectEndWithoutShift",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectHomeEnd",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectHomeWithoutShift",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectSnapDown",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectSnapLeft",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectSnapRight",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectSnapUp",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Select_TripleTap",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectedText",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SelectionHides",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetIcon",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetOnValidationChanged",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetPlaceHolder",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetPlaceHolder_ByField",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetTextStyle",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetText_EmptyString",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetText_Manual",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetText_Overflow",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetText_Overflow_Multiline",
+   "success": true
+  },
+  {
+   "name": "TestEntry_SetText_Underflow",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ShiftSelection_ResetOnFocusLost",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Submit",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Tab",
+   "success": true
+  },
+  {
+   "name": "TestEntry_TabSelection",
+   "success": true
+  },
+  {
+   "name": "TestEntry_TappedSecondary",
+   "success": true
+  },
+  {
+   "name": "TestEntry_TextWrap",
+   "success": true
+  },
+  {
+   "name": "TestEntry_TextWrap_Changed",
+   "success": true
+  },
+  {
+   "name": "TestEntry_TouchDown_AccountsForScroll",
+   "success": true
+  },
+  {
+   "name": "TestEntry_UndoRedo_Callback",
+   "success": true
+  },
+  {
+   "name": "TestEntry_UndoRedo_Delete",
+   "success": true
+  },
+  {
+   "name": "TestEntry_UndoRedo_DeleteWord",
+   "success": true
+  },
+  {
+   "name": "TestEntry_UndoRedo_Replace",
+   "success": true
+  },
+  {
+   "name": "TestEntry_UndoRedo_TypeRune",
+   "success": true
+  },
+  {
+   "name": "TestEntry_Validate",
+   "success": true
+  },
+  {
+   "name": "TestEntry_ValidatedEntry",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_DirURIUpdated",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_Icon",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_NewFileIcon",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_NewFileIcon_NoExtension",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_NewFileIcon_Rendered",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_NewURI_WithFolder",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_SetURI",
+   "success": true
+  },
+  {
+   "name": "TestFileIcon_SetURI_WithFolder",
+   "success": true
+  },
+  {
+   "name": "TestFormSize",
+   "success": true
+  },
+  {
+   "name": "TestForm_AddRemoveButton",
+   "success": true
+  },
+  {
+   "name": "TestForm_Append",
+   "success": true
+  },
+  {
+   "name": "TestForm_Append_Items",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeItemWidget",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeItemWidget_ClearsHelperOutput",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeItemWidget_DetachesOldWidget",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeItemWidget_ResetsValidation",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeItemWidget_ResetsWasFocused",
+   "success": true
+  },
+  {
+   "name": "TestForm_ChangeText",
+   "success": true
+  },
+  {
+   "name": "TestForm_CreateRenderer",
+   "success": true
+  },
+  {
+   "name": "TestForm_CustomButtonsText",
+   "success": true
+  },
+  {
+   "name": "TestForm_ExtendedEntry",
+   "success": true
+  },
+  {
+   "name": "TestForm_Extended_Append",
+   "success": true
+  },
+  {
+   "name": "TestForm_Extended_CreateRenderer",
+   "success": true
+  },
+  {
+   "name": "TestForm_RefreshFromStructInit",
+   "success": true
+  },
+  {
+   "name": "TestForm_RemoveItem",
+   "success": true
+  },
+  {
+   "name": "TestForm_Renderer",
+   "success": true
+  },
+  {
+   "name": "TestForm_Required",
+   "success": true
+  },
+  {
+   "name": "TestForm_SetOnValidationChanged",
+   "success": true
+  },
+  {
+   "name": "TestForm_Validate",
+   "success": true
+  },
+  {
+   "name": "TestForm_Validation_Reset",
+   "success": true
+  },
+  {
+   "name": "TestForm_Validator",
+   "success": true
+  },
+  {
+   "name": "TestGetLocaleDateFormat",
+   "success": true
+  },
+  {
+   "name": "TestGetLocaleWeekStart",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_Focus",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_Highlight",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_IndexIsInt",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_New",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_OffsetChange",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_RefreshItem",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_ResizeToSameSizeBeforeRender",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_ScrollTo",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_ScrollToOffset",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_ScrollToTop",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_Selection",
+   "success": true
+  },
+  {
+   "name": "TestGridWrap_TypedKey",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Alignment",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_CreateRendererDoesNotAffectSize",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Cursor",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Focus",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Hide",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_KeyboardOnTapped",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_OnTapped",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Resize",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_SetText",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_SetUrl",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_TappedOutsideTextBoundary",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_ThemeOverride",
+   "success": true
+  },
+  {
+   "name": "TestHyperlink_Truncate",
+   "success": true
+  },
+  {
+   "name": "TestIconRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestIcon_Extended_SetResource",
+   "success": true
+  },
+  {
+   "name": "TestIcon_Layout",
+   "success": true
+  },
+  {
+   "name": "TestIcon_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestIcon_Nil",
+   "success": true
+  },
+  {
+   "name": "TestInfiniteProgressRenderer_Layout",
+   "success": true
+  },
+  {
+   "name": "TestLabelSizeNameWithSelection",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Alignment",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Alignment_Later",
+   "success": true
+  },
+  {
+   "name": "TestLabel_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Binding",
+   "success": true
+  },
+  {
+   "name": "TestLabel_ChangeTruncate",
+   "success": true
+  },
+  {
+   "name": "TestLabel_ClearSelection",
+   "success": true
+  },
+  {
+   "name": "TestLabel_CreateRendererDoesNotAffectSize",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Extended_SetText",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Hide",
+   "success": true
+  },
+  {
+   "name": "TestLabel_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Resize",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Select",
+   "success": true
+  },
+  {
+   "name": "TestLabel_SelectAligned",
+   "success": true
+  },
+  {
+   "name": "TestLabel_SelectLine",
+   "success": true
+  },
+  {
+   "name": "TestLabel_SelectWord",
+   "success": true
+  },
+  {
+   "name": "TestLabel_SetText",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Text",
+   "success": true
+  },
+  {
+   "name": "TestLabel_Text_Refresh",
+   "success": true
+  },
+  {
+   "name": "TestList_Bind",
+   "success": true
+  },
+  {
+   "name": "TestList_ClearList",
+   "success": true
+  },
+  {
+   "name": "TestList_DataChange",
+   "success": true
+  },
+  {
+   "name": "TestList_Focus",
+   "success": true
+  },
+  {
+   "name": "TestList_Highlight",
+   "success": true
+  },
+  {
+   "name": "TestList_Hover",
+   "success": true
+  },
+  {
+   "name": "TestList_ItemDataChange",
+   "success": true
+  },
+  {
+   "name": "TestList_LimitUpdateItem",
+   "success": true
+  },
+  {
+   "name": "TestList_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestList_NoFunctionsSet",
+   "success": true
+  },
+  {
+   "name": "TestList_OffsetChange",
+   "success": true
+  },
+  {
+   "name": "TestList_RefreshUpdatesAllItems",
+   "success": true
+  },
+  {
+   "name": "TestList_RemoveItem",
+   "success": true
+  },
+  {
+   "name": "TestList_Resize",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollOffset",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollThenResizeWindow",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollThenShrink",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollTo",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollToBottom",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollToLargeItem",
+   "success": true
+  },
+  {
+   "name": "TestList_ScrollToTop",
+   "success": true
+  },
+  {
+   "name": "TestList_Select",
+   "success": true
+  },
+  {
+   "name": "TestList_Selection",
+   "success": true
+  },
+  {
+   "name": "TestList_SetItemHeight",
+   "success": true
+  },
+  {
+   "name": "TestList_SetItemHeight_InUpdate",
+   "success": true
+  },
+  {
+   "name": "TestList_SmallList",
+   "success": true
+  },
+  {
+   "name": "TestList_Unselect",
+   "success": true
+  },
+  {
+   "name": "TestMenuItem_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestMenuItem_Refresh",
+   "success": true
+  },
+  {
+   "name": "TestMenu_ItemHovered",
+   "success": true
+  },
+  {
+   "name": "TestMenu_ItemTapped",
+   "success": true
+  },
+  {
+   "name": "TestMenu_ItemWithChildTapped",
+   "success": true
+  },
+  {
+   "name": "TestMenu_RefreshOptions",
+   "success": true
+  },
+  {
+   "name": "TestMenu_ResizeBelowMinSizeGrowsBack",
+   "success": true
+  },
+  {
+   "name": "TestMenu_Scrolling",
+   "success": true
+  },
+  {
+   "name": "TestMenu_SubmenuTallerThanCanvasScrolls",
+   "success": true
+  },
+  {
+   "name": "TestMenu_TappedPaddingOrSeparator",
+   "success": true
+  },
+  {
+   "name": "TestMenu_TraverseMenu",
+   "success": true
+  },
+  {
+   "name": "TestMenu_TriggerTraversedMenu",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_Resize",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_ResizeOnShow",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_Resize_Constrained",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_Tapped",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_TappedInside",
+   "success": true
+  },
+  {
+   "name": "TestModalPopUp_TappedSecondary",
+   "success": true
+  },
+  {
+   "name": "TestModelPopUp_ResizeBeforeShow_CanvasSizeZero",
+   "success": true
+  },
+  {
+   "name": "TestMultiLineEntry_EnterWithSelection",
+   "success": true
+  },
+  {
+   "name": "TestMultiLineEntry_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestNewCalendar",
+   "success": true
+  },
+  {
+   "name": "TestNewCalendar_ButtonDate",
+   "success": true
+  },
+  {
+   "name": "TestNewCalendar_Next",
+   "success": true
+  },
+  {
+   "name": "TestNewCalendar_Previous",
+   "success": true
+  },
+  {
+   "name": "TestNewCalendar_Resize",
+   "success": true
+  },
+  {
+   "name": "TestNewCheckWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewEntryWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewIcon",
+   "success": true
+  },
+  {
+   "name": "TestNewLabelWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewList",
+   "success": true
+  },
+  {
+   "name": "TestNewListWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewPasswordEntry",
+   "success": true
+  },
+  {
+   "name": "TestNewPopUp",
+   "success": true
+  },
+  {
+   "name": "TestNewPopUpMenu_NilCanvas_NoPanic",
+   "success": true
+  },
+  {
+   "name": "TestNewProgressBarWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewSelect",
+   "success": true
+  },
+  {
+   "name": "TestNewSelectWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewSliderWithData",
+   "success": true
+  },
+  {
+   "name": "TestNewTextGrid",
+   "success": true
+  },
+  {
+   "name": "TestNewTreeWithData",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_ActionItemSizeAndPlacement",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_NewlineIgnored",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_Obfuscation",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_Placeholder",
+   "success": true
+  },
+  {
+   "name": "TestPasswordEntry_Reveal",
+   "success": true
+  },
+  {
+   "name": "TestPopUpMenu_KeyboardControl",
+   "success": true
+  },
+  {
+   "name": "TestPopUpMenu_Move",
+   "success": true
+  },
+  {
+   "name": "TestPopUpMenu_Resize",
+   "success": true
+  },
+  {
+   "name": "TestPopUpMenu_Show",
+   "success": true
+  },
+  {
+   "name": "TestPopUpMenu_ShowAtPosition",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Hide",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Layout",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Move",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Move_Constrained",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Move_ConstrainedWindowToSmall",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_OnDismiss",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_OnDismiss_TapOutside",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Resize",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_ResizeBeforeShow_CanvasSizeZero",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_ResizeOnShow",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Show",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_ShowAtPosition",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Stacked",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_Tapped",
+   "success": true
+  },
+  {
+   "name": "TestPopUp_TappedSecondary",
+   "success": true
+  },
+  {
+   "name": "TestProgressBarInfinite_Creation",
+   "success": true
+  },
+  {
+   "name": "TestProgressBarInfinite_Destroy",
+   "success": true
+  },
+  {
+   "name": "TestProgressBarInfinite_Reshown",
+   "success": true
+  },
+  {
+   "name": "TestProgressBarRenderer_Extended_Layout",
+   "success": true
+  },
+  {
+   "name": "TestProgressBar_Binding",
+   "success": true
+  },
+  {
+   "name": "TestProgressBar_SetValue",
+   "success": true
+  },
+  {
+   "name": "TestProgressBar_TextFormatter",
+   "success": true
+  },
+  {
+   "name": "TestProgressRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestProgressRenderer_Layout",
+   "success": true
+  },
+  {
+   "name": "TestProgressRenderer_Layout_Overflow",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroupRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroupRenderer_Extended_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Append",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_AppendDuplicate",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Disable",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_DisableWhenNotSelected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_DisableWhenSelected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_DuplicatedOptions",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Enable",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Append",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Disable",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Enable",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Remove",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Selected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_SetSelected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Extended_Unselected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_FocusRendering",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Layout",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_MinSize_Horizontal",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Remove",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Required",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Selected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_SelectedOther",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_SetSelected",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_SetSelectedEmpty",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_SetSelectedWithSameOption",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_ToggleSelectionWithSpaceKey",
+   "success": true
+  },
+  {
+   "name": "TestRadioGroup_Unselected",
+   "success": true
+  },
+  {
+   "name": "TestRadioItem_FocusIndicator_Centered_Vertically",
+   "success": true
+  },
+  {
+   "name": "TestRichCodeBlock_BackgroundColour",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_AppendMarkdown",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceClearsEmptyStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceDropsEmptyMarks",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceDropsEmptyMarks_InHeading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceDropsEmptyMarks_InList",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceDropsEmptyMarks_MidLine",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceJoinsBlankLineToItem",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceJoinsLineToCodeBlock",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceJoinsLineToItem",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceKeepsCodeBlockWithContent",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BackspaceRemovesEmptyCodeBlock",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Backspace_AcrossSegments",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_BlocksLayOutInRows",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_CodeBlockEdits",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_CodeFenceLeavesLineBelow",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_CursorOffsetAcrossRows",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_DeleteClearsEmptyStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_DeleteDropsEmptyMarks",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_DeleteWordAcrossRows",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListBackspaceJoinsItems",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListBackspaceLeavesFirstItem",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListDeleteJoinsItems",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListDeleteSelectionJoinsItems",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListItemWrapIndents",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListReturnAddsItem",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListReturnOnEmptyItemLeaves",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ListReturnSplitsItem",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Markdown",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownBlocks",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_Bold",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_Code",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_CodeFence",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_Heading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_Italic",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_List",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_NoFalseMatch",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownMode_OrderedList",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownOfTypedBlocks",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownOfTypedOrderedList",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MarkdownRoundTrip",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MouseColumnUsesSegmentSize",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_MouseRowAcrossHeights",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ParseMarkdown",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ParseMarkdown_Blocks",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ParseMarkdown_List",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_QuoteIndent",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Renders",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ReturnKeepsInlineStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ReturnLeavesHeading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ReturnLeavesHeadingHeight",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_ReturnLeavesMinorHeading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Rows",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SelectedText_ListMarkers",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Selection",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SelectionDrawsOverCodePanel",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SelectionEndsWithoutHighlights",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SetStyleForRange",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SetStyleForSelection",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_SetText",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Backwards",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Decoration",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Heading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Mixed",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Typing",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_TypingToggledBack",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_StyleShortcut_Undo",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_TypedRune_AtSegmentStart",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_TypedRune_KeepsStyles",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_UndoShortcut",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_ContentReplaced",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Cut",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_DeleteKey",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_DeletedStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Heading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_List",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Markdown",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_OnChanged",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Random",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_SelectAll",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_SelectAllReplace",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_SetStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_Typing",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_TypingAfterUndo",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Undo_TypingStyle",
+   "success": true
+  },
+  {
+   "name": "TestRichTextEntry_Wrapping",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Blockquote",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Code",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_CodeBlockRowsOnPanel",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_CodeBlockWraps",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Code_Incomplete",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Emphasis",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Heading",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_HeadingWithHyperlink",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Heading_Blank",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Hyperlink",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_HyperlinkInAngleBrackets",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Image",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Lines",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_List",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_ListBulletsAreNotContent",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_ListWithDifferentStartingIndex",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NestedBlockquote",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NestedList",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NewlineInHyperlink",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NewlinesAroundEmphasis",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NewlinesAroundHyperlink",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_NewlinesAroundStrong",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Paragraph",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Separator",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_SpacesAroundHyperlink",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_Table",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_TableAlignment",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_TableAlignmentAppliedThroughVisual",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_TableScrollsHorizontally",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_TextEncode",
+   "success": true
+  },
+  {
+   "name": "TestRichTextMarkdown_TrailingExclamationMark",
+   "success": true
+  },
+  {
+   "name": "TestRichText_HyperLink",
+   "success": true
+  },
+  {
+   "name": "TestRichText_HyperLink_WrappedHoverSynced",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Hyperlink_Endline",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Image",
+   "success": true
+  },
+  {
+   "name": "TestRichText_InlineCodeRenders",
+   "success": true
+  },
+  {
+   "name": "TestRichText_List",
+   "success": true
+  },
+  {
+   "name": "TestRichText_List_WrappedIndent",
+   "success": true
+  },
+  {
+   "name": "TestRichText_OrderedList",
+   "success": true
+  },
+  {
+   "name": "TestRichText_OrderedListDifferentIndex",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_AcrossSegments",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_Blocks",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_ContentChanged",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_Panel",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_Scroll",
+   "success": true
+  },
+  {
+   "name": "TestRichText_Select_Wrapped",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_Disableable",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_DropDown",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_DropDownMove",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_DropDownResize",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_SetOptions",
+   "success": true
+  },
+  {
+   "name": "TestSelectEntry_SetOptions_Empty",
+   "success": true
+  },
+  {
+   "name": "TestSelectRenderer_TapAnimation",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Align",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Binding",
+   "success": true
+  },
+  {
+   "name": "TestSelect_ClearSelected",
+   "success": true
+  },
+  {
+   "name": "TestSelect_ClipValue",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Disable",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Enable",
+   "success": true
+  },
+  {
+   "name": "TestSelect_FocusRendering",
+   "success": true
+  },
+  {
+   "name": "TestSelect_KeyboardControl",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Layout",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Move",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Options",
+   "success": true
+  },
+  {
+   "name": "TestSelect_PlaceHolder",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SelectedIndex",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetOptions",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelectedIndex",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelectedIndex_Invalid",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected_Callback",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected_Invalid",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected_InvalidNoCallback",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected_InvalidReplace",
+   "success": true
+  },
+  {
+   "name": "TestSelect_SetSelected_NoChangeOnEmpty",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Tapped",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Tapped_AfterCanvasDetach_DoesNotPanic",
+   "success": true
+  },
+  {
+   "name": "TestSelect_Tapped_Constrained",
+   "success": true
+  },
+  {
+   "name": "TestShowModalPopUp",
+   "success": true
+  },
+  {
+   "name": "TestShowPopUp",
+   "success": true
+  },
+  {
+   "name": "TestShowPopUpAtPosition",
+   "success": true
+  },
+  {
+   "name": "TestShowPopUpAtRelativePosition",
+   "success": true
+  },
+  {
+   "name": "TestShowPopUpMenuAtPosition_NilCanvas_NoPanic",
+   "success": true
+  },
+  {
+   "name": "TestSingleLineEntry_NewlineIgnored",
+   "success": true
+  },
+  {
+   "name": "TestSingleLineEntry_SelectionSubmitted",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Binding",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Clamp",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Disabled",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Extended_Drag",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Extended_Value",
+   "success": true
+  },
+  {
+   "name": "TestSlider_Focus",
+   "success": true
+  },
+  {
+   "name": "TestSlider_FocusDesktop",
+   "success": true
+  },
+  {
+   "name": "TestSlider_HorizontalLayout",
+   "success": true
+  },
+  {
+   "name": "TestSlider_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestSlider_OnChangeEnded",
+   "success": true
+  },
+  {
+   "name": "TestSlider_OnChanged",
+   "success": true
+  },
+  {
+   "name": "TestSlider_OnChanged_Float",
+   "success": true
+  },
+  {
+   "name": "TestSlider_OutOfRange",
+   "success": true
+  },
+  {
+   "name": "TestSlider_SetValue",
+   "success": true
+  },
+  {
+   "name": "TestSlider_VerticalLayout",
+   "success": true
+  },
+  {
+   "name": "TestTabable",
+   "success": true
+  },
+  {
+   "name": "TestTableCellAppliesAlignment",
+   "success": true
+  },
+  {
+   "name": "TestTable_Cache",
+   "success": true
+  },
+  {
+   "name": "TestTable_DividersBeforeResize",
+   "success": true
+  },
+  {
+   "name": "TestTable_Empty",
+   "success": true
+  },
+  {
+   "name": "TestTable_Filled",
+   "success": true
+  },
+  {
+   "name": "TestTable_Focus",
+   "success": true
+  },
+  {
+   "name": "TestTable_Headers",
+   "success": true
+  },
+  {
+   "name": "TestTable_Highlight",
+   "success": true
+  },
+  {
+   "name": "TestTable_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestTable_JustHeaders",
+   "success": true
+  },
+  {
+   "name": "TestTable_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestTable_Refresh",
+   "success": true
+  },
+  {
+   "name": "TestTable_Resize",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollTo",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollToBottom",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollToLeading",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollToOffset",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollToTop",
+   "success": true
+  },
+  {
+   "name": "TestTable_ScrollToTrailing",
+   "success": true
+  },
+  {
+   "name": "TestTable_Select",
+   "success": true
+  },
+  {
+   "name": "TestTable_Selection",
+   "success": true
+  },
+  {
+   "name": "TestTable_Selection_OnHeader",
+   "success": true
+  },
+  {
+   "name": "TestTable_SeparatorThicknessZero_NotPanics",
+   "success": true
+  },
+  {
+   "name": "TestTable_SetColumnWidth_Dragged",
+   "success": true
+  },
+  {
+   "name": "TestTable_SetRowHeight_Dragged",
+   "success": true
+  },
+  {
+   "name": "TestTable_ShowVisible",
+   "success": true
+  },
+  {
+   "name": "TestTable_Sticky",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_RowColor",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_Size",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_Style",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_TextColor",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_Whitespace",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRender_WhitespaceTab",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRenderer_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRenderer_Resize",
+   "success": true
+  },
+  {
+   "name": "TestTextGridRenderer_ShowLineNumbers",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Append",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_CreateRendererRows",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_CursorLocationForPosition",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_PositionForCursorLocation",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Row",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_RowText",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Rows",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Scroll",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_ScrollToBottom",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_ScrollToTop",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetRowStyle",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetStyle",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetStyleRange",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetStyleRange_Overflow",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetText",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_SetText_Overflow",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Size",
+   "success": true
+  },
+  {
+   "name": "TestTextGrid_Text",
+   "success": true
+  },
+  {
+   "name": "TestTextProvider_LineSizeToColumn",
+   "success": true
+  },
+  {
+   "name": "TestTextRenderer_ApplyTheme",
+   "success": true
+  },
+  {
+   "name": "TestTextSegment_EmphasisedInlineCodeHasBackground",
+   "success": true
+  },
+  {
+   "name": "TestTextSegment_InlineCodeUpdate",
+   "success": true
+  },
+  {
+   "name": "TestTextSegment_InlineCodeVisualHasBackground",
+   "success": true
+  },
+  {
+   "name": "TestTextSegment_MonospaceInlineNotCodeUnchanged",
+   "success": true
+  },
+  {
+   "name": "TestTextSegment_PlainInlineVisualUnchanged",
+   "success": true
+  },
+  {
+   "name": "TestText_Alignment",
+   "success": true
+  },
+  {
+   "name": "TestText_AlignmentInline",
+   "success": true
+  },
+  {
+   "name": "TestText_AlignmentInlineCenter",
+   "success": true
+  },
+  {
+   "name": "TestText_Color",
+   "success": true
+  },
+  {
+   "name": "TestText_DeleteFromTo",
+   "success": true
+  },
+  {
+   "name": "TestText_DeleteFromTo_Segments",
+   "success": true
+  },
+  {
+   "name": "TestText_Insert",
+   "success": true
+  },
+  {
+   "name": "TestText_InsertAt",
+   "success": true
+  },
+  {
+   "name": "TestText_MinSizeAdjustsWithContent",
+   "success": true
+  },
+  {
+   "name": "TestText_MinSize_MultiLine",
+   "success": true
+  },
+  {
+   "name": "TestText_Row",
+   "success": true
+  },
+  {
+   "name": "TestText_RowLength",
+   "success": true
+  },
+  {
+   "name": "TestText_Rows",
+   "success": true
+  },
+  {
+   "name": "TestText_Scroll",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_ClipDrawsNoEllipsis",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_EllipsisAfterShortSegment",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_InlineObjectAfterCut",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_NarrowSegments",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_ParagraphSpacing",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_RendererParagraphSpacing",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_RowsAfterBreakFit",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_Segments/Clip",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_Segments/ClipInEarlierSegment",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_Segments/Ellipsis",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_Segments/EllipsisInEarlierSegment",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_Segments/EllipsisNoRoomLeft",
+   "success": false
+  },
+  {
+   "name": "TestText_Truncate_ShorterThanALine",
+   "success": true
+  },
+  {
+   "name": "TestText_Truncate_ShowsTextUpToTheCut",
+   "success": true
+  },
+  {
+   "name": "TestText_WrapTruncate_ListRows",
+   "success": true
+  },
+  {
+   "name": "TestText_WrapTruncate_Segments",
+   "success": true
+  },
+  {
+   "name": "TestText_findSpaceIndex",
+   "success": true
+  },
+  {
+   "name": "TestText_howManyRunesFit",
+   "success": true
+  },
+  {
+   "name": "TestText_lineBounds",
+   "success": true
+  },
+  {
+   "name": "TestText_lineBounds_hyperlinks",
+   "success": true
+  },
+  {
+   "name": "TestText_lineBounds_small_firstWidth",
+   "success": true
+  },
+  {
+   "name": "TestText_lineBounds_variable_char_width",
+   "success": true
+  },
+  {
+   "name": "TestText_splitLines",
+   "success": true
+  },
+  {
+   "name": "TestToolbarAction_DefaultCreation",
+   "success": true
+  },
+  {
+   "name": "TestToolbarAction_Disable",
+   "success": true
+  },
+  {
+   "name": "TestToolbarAction_Enable",
+   "success": true
+  },
+  {
+   "name": "TestToolbarAction_UpdateOnActivated",
+   "success": true
+  },
+  {
+   "name": "TestToolbarSize",
+   "success": true
+  },
+  {
+   "name": "TestToolbar_Apppend",
+   "success": true
+  },
+  {
+   "name": "TestToolbar_ItemPositioning",
+   "success": true
+  },
+  {
+   "name": "TestToolbar_Prepend",
+   "success": true
+  },
+  {
+   "name": "TestToolbar_Replace",
+   "success": true
+  },
+  {
+   "name": "TestToolbar_SetIcon",
+   "success": true
+  },
+  {
+   "name": "TestTree",
+   "success": true
+  },
+  {
+   "name": "TestTreeNodeRenderer_BackgroundColor",
+   "success": true
+  },
+  {
+   "name": "TestTreeNodeRenderer_BackgroundColor_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestTreeNode_Hovered",
+   "success": true
+  },
+  {
+   "name": "TestTree_FindPath",
+   "success": true
+  },
+  {
+   "name": "TestTree_Focus",
+   "success": true
+  },
+  {
+   "name": "TestTree_Highlight",
+   "success": true
+  },
+  {
+   "name": "TestTree_Indentation",
+   "success": true
+  },
+  {
+   "name": "TestTree_Keyboard",
+   "success": true
+  },
+  {
+   "name": "TestTree_Layout",
+   "success": true
+  },
+  {
+   "name": "TestTree_MinSize",
+   "success": true
+  },
+  {
+   "name": "TestTree_Move",
+   "success": true
+  },
+  {
+   "name": "TestTree_OpenBranches",
+   "success": true
+  },
+  {
+   "name": "TestTree_OpenClose",
+   "success": true
+  },
+  {
+   "name": "TestTree_OpenCloseAll",
+   "success": true
+  },
+  {
+   "name": "TestTree_OverrideTheme",
+   "success": true
+  },
+  {
+   "name": "TestTree_RefreshItem",
+   "success": true
+  },
+  {
+   "name": "TestTree_Resize",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollOffset",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollTo",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollToBottom",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollToSelection",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollToTop",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollTo_doesNotSearchWhenAlreadyOpen",
+   "success": true
+  },
+  {
+   "name": "TestTree_ScrollTo_opensClosedParents",
+   "success": true
+  },
+  {
+   "name": "TestTree_Select",
+   "success": true
+  },
+  {
+   "name": "TestTree_Select_Unselects",
+   "success": true
+  },
+  {
+   "name": "TestTree_Tap",
+   "success": true
+  },
+  {
+   "name": "TestTree_Unselect",
+   "success": true
+  },
+  {
+   "name": "TestTree_Walk",
+   "success": true
+  }
+ ]
+}

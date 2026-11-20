@@ -1,0 +1,14 @@
+{
+ "added": [
+  "packages/element/tests/flowchartOverlap.test.tsx"
+ ],
+ "changed": true,
+ "debug_leftovers": [],
+ "deleted": [],
+ "edited_existing_tests": [],
+ "edited_manifests": [],
+ "integrity_violations": [],
+ "modified": [
+  "packages/element/src/flowchart.ts"
+ ]
+}

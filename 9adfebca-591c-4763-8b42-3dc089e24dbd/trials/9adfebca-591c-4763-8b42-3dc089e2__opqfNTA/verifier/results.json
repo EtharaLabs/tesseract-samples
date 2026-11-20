@@ -1,0 +1,167 @@
+{
+ "complete": true,
+ "forged": [],
+ "missing": [],
+ "results": [
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps mixed-size selections across wrapped ltr lines",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps mixed-size selections across wrapped rtl lines",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps smaller text before a larger run on the same line",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps text coverage when an overlapping inline box sits one pixel lower",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps text in different font families: Arial and Trebuchet MS",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps text in different font families: monospace and serif",
+   "success": true
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > keeps the unique area of partially overlapping inline text",
+   "success": false
+  },
+  {
+   "name": "createRectsFromDOMRange with mixed typography > still removes duplicate inline rectangles and full-width block rectangles",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects + createRectsFromDOMRange > createRectsFromDOMRange leaves the contained pair (its adjacent-only pass does not catch it)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects + createRectsFromDOMRange > dedupeSelectionRects collapses that survivor pair to the text-hugging rect",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects + createRectsFromDOMRange > keeps the smaller (text) rect by design \u2014 keeping the wider one re-introduces the #7106 extra-area paint",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects + createRectsFromDOMRange > preserves the partially overlapping pair in either order before tolerant deduplication",
+   "success": false
+  },
+  {
+   "name": "dedupeSelectionRects > does not clip a wide rect (e.g. trailing whitespace) against a disjoint narrower row",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > drops zero-area rects",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > keeps every row of a ragged multi-row selection (varying offsets, e.g. RTL)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > keeps horizontally disjoint rects on the same row (no false containment)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > keeps one of two identical rects (the doubled-opacity duplicate)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > keeps the smaller rect regardless of input order",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > keeps the smaller text rect when a wider rect contains it (#7106 extra area)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > preserves genuine multi-line rects (different rows are not contained)",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > returns empty for an empty list",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects > treats near-identical rects within 1px as duplicates",
+   "success": true
+  },
+  {
+   "name": "dedupeSelectionRects under-paints real content for overlapping inline boxes > drops the wider rect that uniquely covers part of the selection",
+   "success": true
+  },
+  {
+   "name": "getCursorHighlightSheet > adopts the sheet into the document for a light-DOM editor",
+   "success": true
+  },
+  {
+   "name": "getCursorHighlightSheet > does not duplicate the sheet on repeated calls in the same scope",
+   "success": true
+  },
+  {
+   "name": "getCursorHighlightSheet > re-homes the cached sheet when the editor root moves into a shadow root",
+   "success": true
+  },
+  {
+   "name": "selection highlight over mixed typography (#9184) > keeps one of two identical rectangles a range reports",
+   "success": true
+  },
+  {
+   "name": "selection highlight over mixed typography (#9184) > keeps the wide selected area beside a vertically shifted inline box when positioning overlay nodes",
+   "success": false
+  },
+  {
+   "name": "selection highlight over mixed typography (#9184) > paints exactly a selection that wraps across lines of mixed sizes",
+   "success": true
+  },
+  {
+   "name": "selection highlight over mixed typography (#9184) > paints exactly the second of two slightly overlapping runs in different families",
+   "success": false
+  },
+  {
+   "name": "selection highlight over mixed typography (#9184) > paints exactly the selected part of a line whose middle run is larger",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > a recoloured peer has its ::highlight() rule recoloured",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > a recoloured peer has its rendered caret recoloured",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > a renamed peer has its rendered caret label updated",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > an unchanged peer keeps the same rendered caret",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > anchors a mixed-typography remote caret to its false focus endpoint",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > anchors a mixed-typography remote caret to its true focus endpoint",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > keeps a v2 caret positioned through paragraph focus with highlight=false",
+   "success": true
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > keeps a v2 caret positioned through paragraph focus with highlight=true",
+   "success": false
+  },
+  {
+   "name": "syncCursorPositions awareness refresh > keeps a v2 caret positioned through root focus with highlight=false",
+   "success": true
+  }
+ ]
+}

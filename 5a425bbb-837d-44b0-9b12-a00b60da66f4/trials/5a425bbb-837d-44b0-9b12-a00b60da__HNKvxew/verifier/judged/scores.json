@@ -1,0 +1,108 @@
+{
+ "outcome": "failed",
+ "model": "claude-sonnet-5",
+ "trials": 3,
+ "skipped": [],
+ "items": [
+  {
+   "id": "J01",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J02",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J03",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J04",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J05",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J06",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J07",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J08",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J10",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  },
+  {
+   "id": "J11",
+   "status": "undecided",
+   "score": 0,
+   "votes": [
+    "error",
+    "error",
+    "error"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+--- a/packages/element/src/flowchart.ts
++++ b/packages/element/src/flowchart.ts
+@@ -154,8 +154,6 @@
+   linkedNodes: ExcalidrawElement[],
+   direction: LinkDirection,
+ ) => {
+-  const _HORIZONTAL_OFFSET = HORIZONTAL_OFFSET + element.width;
+-
+   // check if vertical space or horizontal space is available first
+   if (direction === "up" || direction === "down") {
+     const _VERTICAL_OFFSET = VERTICAL_OFFSET + element.height;
+@@ -196,12 +194,21 @@
+   if (direction === "up" || direction === "down") {
+     const _VERTICAL_OFFSET = VERTICAL_OFFSET + element.height;
+     const y = linkedNodes.length === 0 ? _VERTICAL_OFFSET : _VERTICAL_OFFSET;
+-    const x =
+-      linkedNodes.length === 0
+-        ? 0
+-        : (linkedNodes.length + 1) % 2 === 0
+-        ? ((linkedNodes.length + 1) / 2) * _HORIZONTAL_OFFSET
+-        : (linkedNodes.length / 2) * _HORIZONTAL_OFFSET * -1;
++    let x = 0;
++    if (linkedNodes.length > 0) {
++      // alternate between placing the new node after the right-most and
++      // before the left-most linked node, based on their actual bounds
++      // so that differently sized (e.g. resized) nodes are not overlapped
++      if (linkedNodes.length % 2 === 1) {
++        const maxX = Math.max(
++          ...linkedNodes.map((linkedNode) => linkedNode.x + linkedNode.width),
++        );
++        x = maxX + HORIZONTAL_OFFSET - element.x;
++      } else {
++        const minX = Math.min(...linkedNodes.map((linkedNode) => linkedNode.x));
++        x = minX - HORIZONTAL_OFFSET - element.width - element.x;
++      }
++    }
+ 
+     if (direction === "up") {
+       return {
+@@ -216,16 +223,24 @@
+     };
+   }
+ 
+-  const _VERTICAL_OFFSET = VERTICAL_OFFSET + element.height;
+   const x =
+     (linkedNodes.length === 0 ? HORIZONTAL_OFFSET : HORIZONTAL_OFFSET) +
+     element.width;
+-  const y =
+-    linkedNodes.length === 0
+-      ? 0
+-      : (linkedNodes.length + 1) % 2 === 0
+-      ? ((linkedNodes.length + 1) / 2) * _VERTICAL_OFFSET
+-      : (linkedNodes.length / 2) * _VERTICAL_OFFSET * -1;
++  let y = 0;
++  if (linkedNodes.length > 0) {
++    // alternate between placing the new node below the bottom-most and
++    // above the top-most linked node, based on their actual bounds
++    // so that differently sized (e.g. resized) nodes are not overlapped
++    if (linkedNodes.length % 2 === 1) {
++      const maxY = Math.max(
++        ...linkedNodes.map((linkedNode) => linkedNode.y + linkedNode.height),
++      );
++      y = maxY + VERTICAL_OFFSET - element.y;
++    } else {
++      const minY = Math.min(...linkedNodes.map((linkedNode) => linkedNode.y));
++      y = minY - VERTICAL_OFFSET - element.height - element.y;
++    }
++  }
+ 
+   if (direction === "left") {
+     return {
+--- a/packages/element/tests/flowchartOverlap.test.tsx
++++ b/packages/element/tests/flowchartOverlap.test.tsx
+@@ -0,0 +1,91 @@
++import { KEYS, reseed } from "@excalidraw/common";
++
++import { Excalidraw } from "@excalidraw/excalidraw";
++
++import { API } from "@excalidraw/excalidraw/tests/helpers/api";
++import { UI, Keyboard, Pointer } from "@excalidraw/excalidraw/tests/helpers/ui";
++import {
++  render,
++  unmountComponent,
++} from "@excalidraw/excalidraw/tests/test-utils";
++
++import { mutateElement } from "../src/mutateElement";
++
++import type { NonDeletedExcalidrawElement } from "../src/types";
++
++unmountComponent();
++
++const { h } = window;
++const mouse = new Pointer("mouse");
++
++const addChild = (key: string) => {
++  Keyboard.withModifierKeys({ ctrl: true }, () => {
++    Keyboard.keyPress(key);
++  });
++  Keyboard.keyUp(KEYS.CTRL_OR_CMD);
++};
++
++const overlaps = (
++  a: NonDeletedExcalidrawElement,
++  b: NonDeletedExcalidrawElement,
++) =>
++  a.x < b.x + b.width &&
++  b.x < a.x + a.width &&
++  a.y < b.y + b.height &&
++  b.y < a.y + a.height;
++
++beforeEach(async () => {
++  localStorage.clear();
++  reseed(7);
++  mouse.reset();
++
++  await render(<Excalidraw handleKeyboardGlobally={true} />);
++  h.state.width = 1000;
++  h.state.height = 1000;
++  UI.clickTool("arrow");
++  UI.clickByTitle("Architect");
++  UI.clickTool("selection");
++});
++
++describe("flowchart child placement", () => {
++  it.each([KEYS.ARROW_RIGHT, KEYS.ARROW_LEFT, KEYS.ARROW_DOWN, KEYS.ARROW_UP])(
++    "does not overlap enlarged existing children (%s)",
++    (key) => {
++      const root = API.createElement({
++        type: "rectangle",
++        width: 200,
++        height: 100,
++      });
++      API.setElements([root]);
++
++      // first child, which the user then makes much larger
++      API.setSelectedElements([root]);
++      addChild(key);
++      const child = h.elements.find(
++        (el) => el.id === Object.keys(h.state.selectedElementIds)[0],
++      )!;
++      expect(child.id).not.toBe(root.id);
++      mutateElement(child, h.app.scene.getNonDeletedElementsMap(), {
++        x: key === KEYS.ARROW_LEFT ? child.x - child.width * 2 : child.x,
++        y: key === KEYS.ARROW_UP ? child.y - child.height * 2 : child.y,
++        width: child.width * 3,
++        height: child.height * 3,
++      });
++
++      for (let i = 0; i < 3; i++) {
++        API.setSelectedElements([root]);
++        addChild(key);
++      }
++
++      const nodes = h.elements.filter(
++        (el) => el.type === "rectangle" && el.id !== root.id && !el.isDeleted,
++      ) as NonDeletedExcalidrawElement[];
++      expect(nodes.length).toBe(4);
++      for (let i = 0; i < nodes.length; i++) {
++        for (let j = i + 1; j < nodes.length; j++) {
++          expect(overlaps(nodes[i], nodes[j])).toBe(false);
++        }
++      }
++    },
++  );
++});

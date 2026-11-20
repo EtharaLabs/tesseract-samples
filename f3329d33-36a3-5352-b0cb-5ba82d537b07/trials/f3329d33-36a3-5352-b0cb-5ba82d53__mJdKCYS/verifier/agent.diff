@@ -1,0 +1,646 @@
+--- a/widget/richtext.go
++++ b/widget/richtext.go
+@@ -1558,21 +1558,28 @@
+ 	return false
+ }
+ 
+-func ellipsisPriorBound(bounds []rowBoundary, trunc fyne.TextTruncation, width float32, charWidth float32, measurer func([]rune) fyne.Size) []rowBoundary {
++// ellipsisPriorBound marks the last of the bounds as ending in an ellipsis, shortening it to make room.
++// The first of the bounds has firstWidth available to it, as it may follow other content, the rest have width.
++func ellipsisPriorBound(bounds []rowBoundary, trunc fyne.TextTruncation, firstWidth, width float32, charWidth float32, measurer func([]rune) fyne.Size) []rowBoundary {
+ 	if trunc != fyne.TextTruncateEllipsis || len(bounds) == 0 {
+ 		return bounds
+ 	}
++	if len(bounds) == 1 {
++		width = firstWidth
++	}
+ 
+ 	prior := bounds[len(bounds)-1]
+-	seg, ok := prior.segments[0].(*TextSegment)
+-	if !ok {
+-		fyne.LogError(fmt.Sprintf("unexpected rich text segment: %#v", prior.segments[0]), nil)
++	seg := prior.segments[0]
++	switch seg.(type) {
++	case *TextSegment, *HyperlinkSegment:
++	default:
++		fyne.LogError(fmt.Sprintf("unexpected rich text segment: %#v", seg), nil)
+ 		return bounds
+ 	}
+ 
+-	ellipsisSize := fyne.MeasureText(ellipsisChar, seg.size(), seg.Style.TextStyle)
+-
+-	fitCount := howManyRunesFit([]rune(seg.Text)[prior.segBegin:prior.segEnd], width-ellipsisSize.Width, charWidth, measurer)
++	ellipsisSize := measurer([]rune(ellipsisChar))
++
++	fitCount := howManyRunesFit([]rune(seg.Textual())[prior.segBegin:prior.segEnd], width-ellipsisSize.Width, charWidth, measurer)
+ 	prior.segEnd = prior.segBegin + fitCount
+ 
+ 	prior.ellipsis = true
+@@ -1600,6 +1607,13 @@
+ // It will return a slice containing the boundary metadata of each line with the given wrapping applied and the
+ // total height required to render the boundaries at the given width/height constraints
+ func lineBounds(t *RichText, seg RichTextSegment, firstWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size) ([]rowBoundary, float32) {
++	bounds, height, _ := lineBoundsTruncated(t, seg, firstWidth, maxSize, measurer)
++	return bounds, height
++}
++
++// lineBoundsTruncated works like lineBounds but also reports whether some of the
++// text was left out because there was not enough height to show it.
++func lineBoundsTruncated(t *RichText, seg RichTextSegment, firstWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size) ([]rowBoundary, float32, bool) {
+ 	wrap := t.Wrapping
+ 	trunc := t.Truncation
+ 	lines := splitLines(seg)
+@@ -1612,7 +1626,7 @@
+ 	}
+ 
+ 	if maxSize.Width <= 0 || wrap == fyne.TextWrapOff && trunc == fyne.TextTruncateOff {
+-		return lines, 0 // don't bother returning a calculated height, our MinSize is going to cover it
++		return lines, 0, false // don't bother returning a calculated height, our MinSize is going to cover it
+ 	}
+ 
+ 	measureWidth := float32(math.Min(float64(firstWidth), float64(maxSize.Width)))
+@@ -1623,15 +1637,17 @@
+ 	case fyne.TextWrapWord:
+ 		return wrapWordLines(seg, trunc, measureWidth, maxSize, measurer, lines)
+ 	default:
+-		return truncateLines(t, seg, trunc, measureWidth, measurer, lines)
+-	}
+-}
+-
+-func wrapBreakLines(seg RichTextSegment, trunc fyne.TextTruncation, measureWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size, lines []rowBoundary) ([]rowBoundary, float32) {
++		bounds, height := truncateLines(t, seg, trunc, measureWidth, measurer, lines)
++		return bounds, height, false
++	}
++}
++
++func wrapBreakLines(seg RichTextSegment, trunc fyne.TextTruncation, measureWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size, lines []rowBoundary) ([]rowBoundary, float32, bool) {
+ 	text := []rune(seg.Textual())
+ 	charSize := measurer([]rune("z"))
+ 	charWidth := charSize.Width
+ 	lineHeight := charSize.Height
++	firstWidth := measureWidth
+ 	reuse := 0
+ 	yPos := float32(0)
+ 	var bounds []rowBoundary
+@@ -1639,6 +1655,12 @@
+ 		low := l.segBegin
+ 		high := l.segEnd
+ 		if low == high {
++			if trunc != fyne.TextTruncateOff {
++				if yPos+lineHeight > maxSize.Height {
++					return ellipsisPriorBound(bounds, trunc, firstWidth, maxSize.Width, charWidth, measurer), yPos, true
++				}
++				yPos += lineHeight
++			}
+ 			l.firstSegmentReuse = reuse
+ 			reuse++
+ 			bounds = append(bounds, l)
+@@ -1646,7 +1668,7 @@
+ 		}
+ 		for low < high {
+ 			if yPos+lineHeight > maxSize.Height && trunc != fyne.TextTruncateOff {
+-				return ellipsisPriorBound(bounds, trunc, measureWidth, charWidth, measurer), yPos
++				return ellipsisPriorBound(bounds, trunc, firstWidth, maxSize.Width, charWidth, measurer), yPos, true
+ 			}
+ 
+ 			fitCount := howManyRunesFit(text[low:high], measureWidth, charWidth, measurer)
+@@ -1668,14 +1690,15 @@
+ 			}
+ 		}
+ 	}
+-	return bounds, yPos
+-}
+-
+-func wrapWordLines(seg RichTextSegment, trunc fyne.TextTruncation, measureWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size, lines []rowBoundary) ([]rowBoundary, float32) {
++	return bounds, yPos, false
++}
++
++func wrapWordLines(seg RichTextSegment, trunc fyne.TextTruncation, measureWidth float32, maxSize fyne.Size, measurer func([]rune) fyne.Size, lines []rowBoundary) ([]rowBoundary, float32, bool) {
+ 	text := []rune(seg.Textual())
+ 	charSize := measurer([]rune("z"))
+ 	charWidth := charSize.Width
+ 	lineHeight := charSize.Height
++	firstWidth := measureWidth
+ 	reuse := 0
+ 	yPos := float32(0)
+ 	var bounds []rowBoundary
+@@ -1683,6 +1706,12 @@
+ 		low := l.segBegin
+ 		high := l.segEnd
+ 		if low == high {
++			if trunc != fyne.TextTruncateOff {
++				if yPos+lineHeight > maxSize.Height {
++					return ellipsisPriorBound(bounds, trunc, firstWidth, maxSize.Width, charWidth, measurer), yPos, true
++				}
++				yPos += lineHeight
++			}
+ 			l.firstSegmentReuse = reuse
+ 			reuse++
+ 			bounds = append(bounds, l)
+@@ -1690,7 +1719,7 @@
+ 		}
+ 		for low < high {
+ 			if yPos+lineHeight > maxSize.Height && trunc != fyne.TextTruncateOff {
+-				return ellipsisPriorBound(bounds, trunc, measureWidth, charWidth, measurer), yPos
++				return ellipsisPriorBound(bounds, trunc, firstWidth, maxSize.Width, charWidth, measurer), yPos, true
+ 			}
+ 
+ 			sub := text[low:high]
+@@ -1729,7 +1758,7 @@
+ 
+ 				yPos += lineHeight
+ 				if high > l.segEnd {
+-					return bounds, yPos
++					return bounds, yPos, false
+ 				}
+ 				continue
+ 			}
+@@ -1753,7 +1782,7 @@
+ 			}
+ 		}
+ 	}
+-	return bounds, yPos
++	return bounds, yPos, false
+ }
+ 
+ func truncateLines(t *RichText, seg RichTextSegment, trunc fyne.TextTruncation, measureWidth float32, measurer func([]rune) fyne.Size, lines []rowBoundary) ([]rowBoundary, float32) {
+--- a/widget/richtext_rowbounds.go
++++ b/widget/richtext_rowbounds.go
+@@ -1,10 +1,12 @@
+ package widget
+ 
+ import (
++	"math"
+ 	"strings"
+ 	"unicode/utf8"
+ 
+ 	"fyne.io/fyne/v2"
++	"fyne.io/fyne/v2/internal/widget"
+ 	"fyne.io/fyne/v2/theme"
+ )
+ 
+@@ -13,9 +15,14 @@
+ 	text         *RichText
+ 	theme        fyne.Theme
+ 	innerPadding float32
++	lineSpacing  float32
+ 
+ 	bounds  []rowBoundary
+-	fitSize fyne.Size // the space that is left for content to fit within
++	fitSize fyne.Size // the space that is left for content to fit within, after the rows so far
++
++	openHeight float32 // how much of the used height belongs to the open row, which may grow
++	gapHeight  float32 // the spacing that the next row would add above itself
++	full       bool    // set once content had to be left out because there was no height for it
+ 
+ 	maxWidth  float32 // the width available to a row that starts at the left edge
+ 	wrapWidth float32 // the width that is left on the row being built
+@@ -33,15 +40,15 @@
+ 	innerPadding := th.Size(theme.SizeNameInnerPadding)
+ 
+ 	fitSize := t.Size()
+-	if t.scr != nil {
+-		fitSize = t.scr.Content.MinSize()
+-	}
+ 	fitSize.Height -= (innerPadding + t.inset.Height) * 2
++	if t.scr != nil && (t.Scroll == widget.ScrollBoth || t.Scroll == widget.ScrollVerticalOnly) {
++		fitSize.Height = math.MaxFloat32 // content can scroll down, so it is never too tall
++	}
+ 	maxWidth := t.Size().Width - 2*innerPadding + 2*t.inset.Width
+ 
+ 	return &rowBoundsBuilder{
+-		text: t, theme: th, innerPadding: innerPadding, fitSize: fitSize,
+-		maxWidth: maxWidth, wrapWidth: maxWidth, rowIndent: -1,
++		text: t, theme: th, innerPadding: innerPadding, lineSpacing: th.Size(theme.SizeNameLineSpacing),
++		fitSize: fitSize, maxWidth: maxWidth, wrapWidth: maxWidth, rowIndent: -1,
+ 	}
+ }
+ 
+@@ -72,6 +79,26 @@
+ 	b.startRow(depth)
+ 	b.rowOpen = false
+ 	b.wrapWidth = b.maxWidth
++
++	b.openHeight = 0
++	b.gapHeight = 0
++	if len(b.bounds) > 0 {
++		last := b.bounds[len(b.bounds)-1].segments
++		if !last[len(last)-1].Inline() { // rows after a block are spaced from it
++			b.gapHeight = b.lineSpacing
++		}
++	}
++}
++
++// takeHeight records that the open row is now the given height, starting it if it is a new row.
++func (b *rowBoundsBuilder) takeHeight(newRow bool, height float32) {
++	if newRow {
++		b.fitSize.Height -= b.gapHeight + height
++		b.gapHeight = 0
++	} else {
++		b.fitSize.Height -= height - b.openHeight
++	}
++	b.openHeight = height
+ }
+ 
+ // appendBlock lays out the content of a block, marking the rows it added as
+@@ -80,6 +107,7 @@
+ 	segs := block.Segments()
+ 	first := len(b.bounds)
+ 	b.walk(segs, depth+1)
++	first = min(first, len(b.bounds)) // a row that had no room may have been removed
+ 
+ 	if len(segs) == 0 { // otherwise the content was counted as it was walked
+ 		b.docOffset += utf8.RuneCountInString(seg.Textual())
+@@ -118,6 +146,12 @@
+ // an image or a list bullet.
+ func (b *rowBoundsBuilder) appendObject(seg RichTextSegment, depth int) {
+ 	segLen := utf8.RuneCountInString(seg.Textual())
++	if b.full {
++		b.docOffset += segLen
++		return
++	}
++
++	newRow := !b.rowOpen
+ 	if b.rowOpen {
+ 		row := &b.bounds[len(b.bounds)-1]
+ 		row.segments = append(row.segments, seg)
+@@ -133,14 +167,15 @@
+ 
+ 	itemMin := b.text.cachedSegmentVisual(seg, 0).MinSize()
+ 	if seg.Inline() {
++		b.takeHeight(newRow, max(itemMin.Height, b.openHeight))
+ 		b.wrapWidth -= itemMin.Width
+ 		if _, isMarker := seg.(*listMarkerSegment); isMarker {
+ 			// so that the item text wraps in line with itself, not the bullet
+ 			b.rowMarkerIndent = itemMin.Width
+ 		}
+ 	} else {
++		b.takeHeight(newRow, itemMin.Height) // the row ends with this object, which sets its height
+ 		b.closeRow(depth)
+-		b.fitSize.Height -= itemMin.Height + b.theme.Size(theme.SizeNameLineSpacing)
+ 	}
+ 	b.docOffset += segLen
+ }
+@@ -148,23 +183,52 @@
+ // appendText lays out a text or hyperlink segment, wrapping it over as many
+ // rows as it needs.
+ func (b *rowBoundsBuilder) appendText(seg RichTextSegment, depth int) {
++	if b.full {
++		b.docOffset += utf8.RuneCountInString(seg.Textual())
++		return
++	}
++
+ 	style, size, leftPad := b.textAttributes(seg)
+-	rows, height := lineBounds(b.text, seg, b.wrapWidth-leftPad, fyne.NewSize(b.maxWidth, b.fitSize.Height),
+-		func(text []rune) fyne.Size {
+-			return fyne.MeasureText(string(text), size, style)
+-		})
++	measurer := func(text []rune) fyne.Size {
++		return fyne.MeasureText(string(text), size, style)
++	}
++
++	// the first line of this text is measured again, as it may be on the row that is already open
++	fitHeight := b.fitSize.Height - b.gapHeight
++	if b.rowOpen {
++		fitHeight = b.fitSize.Height + b.openHeight
++	}
++	rows, height, cut := lineBoundsTruncated(b.text, seg, b.wrapWidth-leftPad, fyne.NewSize(b.maxWidth, fitHeight), measurer)
+ 	for i := range rows {
+ 		rows[i].docBegin = b.docOffset + rows[i].segBegin
+ 		rows[i].docEnd = b.docOffset + rows[i].segEnd
+ 	}
+ 
+-	if b.rowOpen {
+-		b.continueRow(seg, rows, depth, height)
+-	} else {
++	wasOpen := b.rowOpen
++	if height > 0 && len(rows) > 0 {
++		lineHeight := height / float32(len(rows))
++		if wasOpen {
++			b.takeHeight(false, max(b.openHeight, lineHeight))
++		} else {
++			b.takeHeight(true, lineHeight)
++		}
++		if len(rows) > 1 {
++			b.fitSize.Height -= height - lineHeight
++			b.openHeight = lineHeight
++		}
++	}
++	if wasOpen {
++		b.continueRow(seg, rows, depth)
++	} else if len(rows) > 0 {
+ 		b.bounds = append(b.bounds, rows...)
+-		b.fitSize.Height -= height
+ 		b.rowOpen = true
+ 		b.startRow(depth)
++	}
++
++	if cut {
++		b.truncate(wasOpen && len(rows) == 0)
++		b.docOffset += utf8.RuneCountInString(seg.Textual())
++		return
+ 	}
+ 
+ 	if seg.Inline() {
+@@ -177,7 +241,7 @@
+ 
+ // continueRow adds the first of the new rows to the row that is already open,
+ // as the segment runs on from the content that is there, then appends the rest.
+-func (b *rowBoundsBuilder) continueRow(seg RichTextSegment, rows []rowBoundary, depth int, height float32) {
++func (b *rowBoundsBuilder) continueRow(seg RichTextSegment, rows []rowBoundary, depth int) {
+ 	if len(rows) == 0 {
+ 		return
+ 	}
+@@ -188,12 +252,122 @@
+ 	row.segEnd = rows[0].segEnd
+ 	row.docEnd = b.docOffset + rows[0].segEnd
+ 	row.segments = append(row.segments, seg)
++	row.ellipsis = rows[0].ellipsis
+ 
+ 	if depth > b.rowDepth || b.rowMarkerIndent > 0 {
+ 		b.indentContinuation(seg, rows[1:])
+ 	}
+ 	b.bounds = append(b.bounds, rows[1:]...)
+-	b.fitSize.Height -= height
++}
++
++// truncate stops any more content being laid out, as the last text did not fit in the height available.
++// If the row that was open had no room for any of the text then it is removed when it holds nothing but
++// objects such as a list bullet. When truncating with an ellipsis the last row that is shown ends in one.
++func (b *rowBoundsBuilder) truncate(openRowUnused bool) {
++	b.full = true
++	if openRowUnused && len(b.bounds) > 0 && rowHoldsOnlyObjects(&b.bounds[len(b.bounds)-1]) {
++		b.bounds = b.bounds[:len(b.bounds)-1]
++	}
++	b.rowOpen = false
++
++	if b.text.Truncation != fyne.TextTruncateEllipsis || len(b.bounds) == 0 {
++		return
++	}
++	b.bounds[len(b.bounds)-1].ellipsis = true
++	b.fitEllipsis(&b.bounds[len(b.bounds)-1])
++}
++
++// fitEllipsis shortens the content at the end of a row so that the ellipsis that ends it fits in the width.
++// If the last segment has no room left for it then it is removed so that the ellipsis ends the segment before.
++func (b *rowBoundsBuilder) fitEllipsis(row *rowBoundary) {
++	limit := b.maxWidth - row.indent
++	if _, _, leftPad := b.textAttributes(row.segments[0]); leftPad > 0 {
++		limit -= leftPad
++	}
++
++	for {
++		lastIndex := len(row.segments) - 1
++		last := row.segments[lastIndex]
++		runes := []rune(last.Textual())
++		begin := 0
++		if lastIndex == 0 {
++			begin = row.segBegin
++		}
++		end := min(row.segEnd, len(runes))
++		begin = min(begin, end)
++
++		_, isText := last.(*TextSegment)
++		_, isLink := last.(*HyperlinkSegment)
++		if !isText && !isLink {
++			if lastIndex == 0 {
++				row.ellipsis = false // there is no text to end with an ellipsis
++				return
++			}
++			b.dropLastRowSegment(row, end-begin)
++			continue
++		}
++
++		style, size, _ := b.textAttributes(last)
++		measurer := func(text []rune) fyne.Size {
++			if concealed(last) {
++				text = []rune(strings.Repeat(passwordChar, len(text)))
++			}
++			return fyne.MeasureText(string(text), size, style)
++		}
++		space := limit - b.rowWidthBefore(row, lastIndex) - measurer([]rune(ellipsisChar)).Width
++		if measurer(runes[begin:end]).Width <= space {
++			return
++		}
++
++		fit := howManyRunesFit(runes[begin:end], space, measurer([]rune("z")).Width, measurer)
++		if fit > 0 || lastIndex == 0 {
++			row.docEnd -= end - (begin + fit)
++			row.segEnd = begin + fit
++			return
++		}
++		b.dropLastRowSegment(row, end-begin)
++	}
++}
++
++// dropLastRowSegment removes the last segment of a row, which showed count runes,
++// so that the segment before it becomes the end of the row and is shown in full.
++func (b *rowBoundsBuilder) dropLastRowSegment(row *rowBoundary, count int) {
++	row.segments = row.segments[:len(row.segments)-1]
++	row.docEnd -= count
++	row.segEnd = utf8.RuneCountInString(row.segments[len(row.segments)-1].Textual())
++}
++
++// rowWidthBefore returns the width taken by the segments of a row that come before the one at index.
++func (b *rowBoundsBuilder) rowWidthBefore(row *rowBoundary, index int) float32 {
++	width := float32(0)
++	for i, seg := range row.segments[:index] {
++		switch seg.(type) {
++		case *TextSegment, *HyperlinkSegment:
++			runes := []rune(seg.Textual())
++			if i == 0 {
++				runes = runes[min(row.segBegin, len(runes)):]
++			}
++			if concealed(seg) {
++				runes = []rune(strings.Repeat(passwordChar, len(runes)))
++			}
++			style, size, _ := b.textAttributes(seg)
++			width += fyne.MeasureText(string(runes), size, style).Width
++		default:
++			width += b.text.cachedSegmentVisual(seg, 0).MinSize().Width
++		}
++	}
++	return width
++}
++
++// rowHoldsOnlyObjects reports whether a row has no text on it, just objects such as a list bullet.
++func rowHoldsOnlyObjects(row *rowBoundary) bool {
++	for _, seg := range row.segments {
++		switch seg.(type) {
++		case *TextSegment, *HyperlinkSegment:
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // indentContinuation lines the rows that a wrapped segment ran on to up with the
+--- a/widget/richtext_truncate_internal_test.go
++++ b/widget/richtext_truncate_internal_test.go
+@@ -0,0 +1,166 @@
++package widget
++
++import (
++	"testing"
++
++	"github.com/stretchr/testify/assert"
++
++	"fyne.io/fyne/v2"
++	"fyne.io/fyne/v2/test"
++	"fyne.io/fyne/v2/theme"
++)
++
++const truncateMarkdown = "# RichText Heading\n\n## A Sub Heading\n\n---\n\n" +
++	"* Item1 in _three_ segments\n* Item2\n* Item3\n\n" +
++	"Normal **Bold** *Italic* [Link](https://fyne.io/) and some `Code`.\n" +
++	"This styled row should also wrap as expected, but only *when required*.\n\n" +
++	"> An interesting quote here, most likely sharing some very interesting wisdom.\n"
++
++func richTextRows(r *RichText) []string {
++	rows := make([]string, len(r.rowBounds))
++	for i := range r.rowBounds {
++		rows[i] = string(r.row(i))
++		if r.rowBounds[i].ellipsis {
++			rows[i] += ellipsisChar
++		}
++	}
++	return rows
++}
++
++// truncatedPadding is the space around the text that is not available to the rows.
++func truncatedPadding() float32 {
++	return theme.Size(theme.SizeNameInnerPadding) * 2
++}
++
++func TestRichText_TruncateKeepsContentThatFits(t *testing.T) {
++	test.NewTempApp(t)
++
++	for name, scroll := range map[string]fyne.ScrollDirection{
++		"none": fyne.ScrollNone, "both": fyne.ScrollBoth, "vertical": fyne.ScrollVerticalOnly,
++	} {
++		t.Run(name, func(t *testing.T) {
++			r := NewRichTextFromMarkdown(truncateMarkdown)
++			r.Wrapping = fyne.TextWrapWord
++			r.Scroll = scroll
++			w := test.NewWindow(r)
++			defer w.Close()
++			w.Resize(fyne.NewSize(440, 400))
++			full := richTextRows(r)
++			assert.Len(t, full, 10)
++
++			for _, trunc := range []fyne.TextTruncation{fyne.TextTruncateClip, fyne.TextTruncateEllipsis,
++				fyne.TextTruncateClip, fyne.TextTruncateEllipsis, fyne.TextTruncateOff} {
++				r.Truncation = trunc
++				r.Refresh()
++				assert.Equal(t, full, richTextRows(r), "truncation %d", trunc)
++			}
++		})
++	}
++}
++
++func TestRichText_TruncateRowsFitHeight(t *testing.T) {
++	test.NewTempApp(t)
++
++	for _, trunc := range []fyne.TextTruncation{fyne.TextTruncateClip, fyne.TextTruncateEllipsis} {
++		for h := float32(0); h <= 260; h += 2 {
++			r := NewRichTextFromMarkdown(truncateMarkdown)
++			r.Wrapping = fyne.TextWrapWord
++			r.Truncation = trunc
++			r.Resize(fyne.NewSize(440, h))
++			test.TempWidgetRenderer(t, r).Layout(r.Size())
++
++			for i, row := range r.rowBounds {
++				if trunc == fyne.TextTruncateClip {
++					assert.False(t, row.ellipsis)
++				} else if row.ellipsis {
++					assert.Equal(t, len(r.rowBounds)-1, i, "only the last row ends in an ellipsis")
++				}
++				if rowHoldsOnlyObjects(&row) && row.segments[0].Inline() {
++					t.Errorf("height %v: row %d shows a bullet without its text", h, i)
++				}
++			}
++			if n := len(r.rowBounds); n > 0 {
++				last := r.rowBounds[n-1]
++				if _, ok := last.segments[len(last.segments)-1].(*TextSegment); ok {
++					assert.LessOrEqual(t, last.yPos+last.height, h-truncatedPadding()+0.01, "height %v", h)
++				}
++				if trunc == fyne.TextTruncateEllipsis && n < 10 {
++					assert.True(t, last.ellipsis || rowHoldsOnlyObjects(&last), "height %v", h)
++				}
++			}
++		}
++	}
++}
++
++func TestRichText_TruncateTooShort(t *testing.T) {
++	test.NewTempApp(t)
++
++	for _, trunc := range []fyne.TextTruncation{fyne.TextTruncateClip, fyne.TextTruncateEllipsis} {
++		for _, wrap := range []fyne.TextWrap{fyne.TextWrapOff, fyne.TextWrapBreak, fyne.TextWrapWord} {
++			r := NewRichTextWithText("Hello\nWorld")
++			r.Wrapping = wrap
++			r.Truncation = trunc
++			assert.NotPanics(t, func() {
++				r.Resize(fyne.NewSize(80, 4))
++				test.TempWidgetRenderer(t, r).Layout(r.Size())
++				_ = r.MinSize()
++			})
++		}
++	}
++}
++
++func TestRichText_TruncateNewLineOnlyWhenWholeLineFits(t *testing.T) {
++	test.NewTempApp(t)
++	lineHeight := fyne.MeasureText("z", theme.TextSize(), fyne.TextStyle{}).Height
++
++	for _, trunc := range []fyne.TextTruncation{fyne.TextTruncateClip, fyne.TextTruncateEllipsis} {
++		for _, wrap := range []fyne.TextWrap{fyne.TextWrapBreak, fyne.TextWrapWord} {
++			r := NewRichText(
++				&TextSegment{Style: RichTextStyleInline, Text: "first"},
++				&TextSegment{Style: RichTextStyleInline, Text: "\n\nsecond"},
++				&TextSegment{Style: RichTextStyleInline, Text: " more\nthird"},
++			)
++			r.Wrapping = wrap
++			r.Truncation = trunc
++			r.Resize(fyne.NewSize(200, lineHeight*1.5+truncatedPadding()))
++			assert.Equal(t, 1, len(r.rowBounds))
++			assert.Equal(t, "first", string(r.row(0)))
++			assert.Equal(t, trunc == fyne.TextTruncateEllipsis, r.rowBounds[0].ellipsis)
++
++			r.Resize(fyne.NewSize(200, lineHeight*3.5+truncatedPadding()))
++			assert.Equal(t, 3, len(r.rowBounds))
++			assert.Equal(t, "second more", string(r.row(2)))
++			assert.Equal(t, trunc == fyne.TextTruncateEllipsis, r.rowBounds[2].ellipsis)
++		}
++	}
++}
++
++func TestRichText_TruncateEllipsisMovesToPriorSegment(t *testing.T) {
++	test.NewTempApp(t)
++	size := theme.TextSize()
++	lineHeight := fyne.MeasureText("z", size, fyne.TextStyle{}).Height
++	head := fyne.MeasureText("Hello wonderful", size, fyne.TextStyle{}).Width
++	bang := fyne.MeasureText("!", size, fyne.TextStyle{Bold: true}).Width
++
++	r := NewRichText(
++		&TextSegment{Style: RichTextStyleInline, Text: "Hello wonderful"},
++		&TextSegment{Style: RichTextStyleStrong, Text: "!"},
++		&TextSegment{Style: RichTextStyleInline, Text: "\nhidden"},
++	)
++	r.Wrapping = fyne.TextWrapWord
++	r.Truncation = fyne.TextTruncateEllipsis
++	r.Resize(fyne.NewSize(head+bang+1+truncatedPadding(), lineHeight*1.5+truncatedPadding()))
++
++	assert.Len(t, r.rowBounds, 1)
++	row := r.rowBounds[0]
++	assert.True(t, row.ellipsis)
++	assert.Len(t, row.segments, 1, "the ellipsis ends the segment before the one with no room")
++	text := string(r.row(0))
++	assert.Less(t, len(text), len("Hello wonderful"))
++	assert.LessOrEqual(t, fyne.MeasureText(text+ellipsisChar, size, fyne.TextStyle{}).Width, head+bang+1)
++
++	r.Truncation = fyne.TextTruncateClip
++	r.Refresh()
++	assert.False(t, r.rowBounds[0].ellipsis)
++	assert.Equal(t, "Hello wonderful!", string(r.row(0)))
++}

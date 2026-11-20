@@ -1,0 +1,423 @@
+--- a/crates/fresh-editor/src/app/clipboard.rs
++++ b/crates/fresh-editor/src/app/clipboard.rs
+@@ -286,22 +286,23 @@
+                     // Extract the column range from this line
+                     // Remove trailing newline for column calculation
+                     let content_without_newline = line_content.trim_end_matches(&['\n', '\r'][..]);
+-                    let chars: Vec<char> = content_without_newline.chars().collect();
+-
+-                    // Extract characters from min_col to max_col (exclusive)
+-                    let mut extracted: String = chars
+-                        .iter()
+-                        .skip(min_col)
+-                        .take(max_col.saturating_sub(min_col))
++                    // Block columns are byte offsets within the line and
++                    // the span is half-open (`min_col..max_col`), matching
++                    // the rendered highlight: a character is taken when the
++                    // byte it starts at falls inside the span.
++                    let mut extracted: String = content_without_newline
++                        .char_indices()
++                        .filter(|(i, _)| *i >= min_col && *i < max_col)
++                        .map(|(_, c)| c)
+                         .collect();
+ 
+                     // Virtual space: block copies are true rectangles — pad
+-                    // short lines out to the rectangle's width.
++                    // short lines out to the rectangle's right edge.
+                     if block_virtual {
+-                        let want = max_col.saturating_sub(min_col);
+-                        let have = extracted.chars().count();
+-                        if have < want {
+-                            extracted.extend(std::iter::repeat_n(' ', want - have));
++                        let line_len = content_without_newline.len();
++                        let covered_to = line_len.max(min_col);
++                        if covered_to < max_col {
++                            extracted.extend(std::iter::repeat_n(' ', max_col - covered_to));
+                         }
+                     }
+ 
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/cells.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/cells.rs
+@@ -311,7 +311,7 @@
+         let is_selected = !exclude_from_selection
+             && self
+                 .selection_sweep
+-                .contains(byte_pos, self.block_line_column(byte_pos));
++                .contains(byte_pos, self.block_line_column(ch, byte_pos));
+ 
+         // A virtual-space cursor "at" the newline byte sits visually past the
+         // content end — its indicator is drawn at the virtual column by
+@@ -448,7 +448,13 @@
+     /// block-rect test. `None` when the cell maps to no source byte (ANSI,
+     /// wrap padding, injected content) or the row has no line start to
+     /// measure from — nothing a rectangle can cover.
+-    fn block_line_column(&self, byte_pos: Option<usize>) -> Option<usize> {
++    ///
++    /// A line break is never inside a rectangle either: a block copy takes
++    /// only the text between the rectangle's columns, never the newline.
++    fn block_line_column(&self, ch: char, byte_pos: Option<usize>) -> Option<usize> {
++        if ch == '\n' || ch == '\r' {
++            return None;
++        }
+         let start = self.input.block_line_start_byte?;
+         byte_pos?.checked_sub(start)
+     }
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/render_line/mod.rs
+@@ -879,20 +879,31 @@
+             )
+         {
+             let row_len = line_content.trim_end_matches(['\r', '\n']).len();
+-            let overlap = selection
++            // Each rect's part past the content end, half-open
++            // `[start, end)` like the per-cell sweep. Painted per rect (merged
++            // only where they overlap) so the gap between two blocks stays
++            // unselected.
++            let mut segments: Vec<(usize, usize)> = selection
+                 .block_rects
+                 .iter()
+-                .filter(|(start_line, _, end_line, end_col)| {
+-                    *start_line <= gutter_num && gutter_num <= *end_line && *end_col >= row_len
++                .filter(|(start_line, _, end_line, _)| {
++                    *start_line <= gutter_num && gutter_num <= *end_line
+                 })
+                 .map(|(_, start_col, _, end_col)| ((*start_col).max(row_len), *end_col))
+-                .fold(None::<(usize, usize)>, |acc, (s, e)| match acc {
+-                    Some((as_, ae)) => Some((as_.min(s), ae.max(e))),
+-                    None => Some((s, e)),
+-                });
+-            if let Some((sel_start, sel_end)) = overlap {
+-                let content_cols = render_area.width.saturating_sub(gutter_width as u16) as usize;
+-                let gap = (sel_start - row_len).min(content_cols.saturating_sub(rendered_cols));
++                .filter(|(s, e)| e > s)
++                .collect();
++            segments.sort_unstable();
++            let mut merged: Vec<(usize, usize)> = Vec::with_capacity(segments.len());
++            for (s, e) in segments {
++                match merged.last_mut() {
++                    Some(last) if s <= last.1 => last.1 = last.1.max(e),
++                    _ => merged.push((s, e)),
++                }
++            }
++            let content_cols = render_area.width.saturating_sub(gutter_width as u16) as usize;
++            let mut painted_to = row_len;
++            for (sel_start, sel_end) in merged {
++                let gap = (sel_start - painted_to).min(content_cols.saturating_sub(rendered_cols));
+                 if gap > 0 {
+                     push_span_with_map(
+                         &mut line_spans,
+@@ -903,9 +914,8 @@
+                     );
+                     rendered_cols += gap;
+                 }
+-                // Match the per-cell sweep: block columns are inclusive.
+                 let sel_len =
+-                    (sel_end + 1 - sel_start).min(content_cols.saturating_sub(rendered_cols));
++                    (sel_end - sel_start).min(content_cols.saturating_sub(rendered_cols));
+                 if sel_len > 0 {
+                     push_span_with_map(
+                         &mut line_spans,
+@@ -916,6 +926,7 @@
+                     );
+                     rendered_cols += sel_len;
+                 }
++                painted_to = sel_end;
+             }
+         }
+ 
+--- a/crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs
++++ b/crates/fresh-editor/src/view/ui/split_rendering/orchestration/selection_sweep.rs
+@@ -10,7 +10,8 @@
+ //!   anything from there with `start <= bp` is a candidate.
+ //! * **Block (rectangular) selections** (`SelectionContext::block_rects`)
+ //!   — entries are `(start_line, start_col, end_line, end_col)` with
+-//!   columns in per-line byte indices. Sorted by `start_line`. We
++//!   columns in per-line byte indices; the column span is half-open
++//!   (`start_col..end_col`). Sorted by `start_line`. We
+ //!   maintain an active set of rects whose `[start_line, end_line]`
+ //!   includes the current visible line, refreshed once per row as
+ //!   `gutter_num` advances; each cell tests its own byte column in the
+@@ -139,8 +140,11 @@
+         };
+         let block = line_column.is_some_and(|col| {
+             self.active_block.iter().any(|&i| {
++                // Half-open `[start_col, end_col)`: the cell under the
++                // cursor sits just past the rectangle, exactly what a block
++                // copy takes. A zero-width block covers nothing.
+                 let (_, start_col, _, end_col) = self.blocks[i];
+-                col >= start_col && col <= end_col
++                col >= start_col && col < end_col
+             })
+         });
+         linear || block
+--- a/crates/fresh-editor/tests/e2e/block_selection_half_open.rs
++++ b/crates/fresh-editor/tests/e2e/block_selection_half_open.rs
+@@ -0,0 +1,205 @@
++//! A block selection's rectangle is half-open: it spans from the anchor's
++//! column up to — but not including — the cursor's column. The highlight must
++//! cover exactly what a block copy takes, the cursor sits just past the
++//! rectangle when it grows rightward (on its left edge when it grows
++//! leftward), and a zero-width block paints nothing.
++
++use crate::common::harness::{EditorTestHarness, HarnessOptions};
++use crossterm::event::{KeyCode, KeyModifiers};
++use fresh::config::{Config, VirtualSpaceMode};
++
++fn alt_shift(harness: &mut EditorTestHarness, code: KeyCode, times: usize) {
++    for _ in 0..times {
++        harness
++            .send_key(code, KeyModifiers::ALT | KeyModifiers::SHIFT)
++            .unwrap();
++    }
++}
++
++fn harness_with(config: Config, text: &str) -> EditorTestHarness {
++    let mut harness =
++        EditorTestHarness::create(80, 24, HarnessOptions::new().with_config(config)).unwrap();
++    harness.load_buffer_from_text(text).unwrap();
++    harness.editor_mut().set_clipboard_for_test(String::new());
++    harness.render().unwrap();
++    harness
++}
++
++/// Content-relative columns (from `x0`) of `row` carrying the selection bg.
++fn selected_columns(harness: &EditorTestHarness, x0: u16, row: u16) -> Vec<u16> {
++    let selection_bg = harness.editor().theme().selection_bg;
++    let width = harness.buffer().area.width;
++    (x0..width)
++        .filter(|&x| {
++            harness
++                .get_cell_style(x, row)
++                .is_some_and(|s| s.bg == Some(selection_bg))
++        })
++        .map(|x| x - x0)
++        .collect()
++}
++
++fn copy(harness: &mut EditorTestHarness) -> String {
++    harness
++        .send_key(KeyCode::Char('c'), KeyModifiers::CONTROL)
++        .unwrap();
++    harness.editor_mut().clipboard_content_for_test()
++}
++
++#[test]
++fn highlight_matches_copied_rectangle_and_cursor_sits_past_it() {
++    let mut harness = harness_with(Config::default(), "abc\ndef\nghi");
++    let (x0, y0) = harness.find_text_on_screen("abc").unwrap();
++
++    alt_shift(&mut harness, KeyCode::Down, 2);
++    alt_shift(&mut harness, KeyCode::Right, 2);
++    harness.render().unwrap();
++
++    for row in 0..3 {
++        assert_eq!(
++            selected_columns(&harness, x0, y0 + row),
++            vec![0, 1],
++            "row {row}\n{}",
++            harness.screen_to_string()
++        );
++    }
++    assert_eq!(harness.screen_cursor_position(), (x0 + 2, y0 + 2));
++    assert_eq!(copy(&mut harness), "ab\nde\ngh");
++}
++
++#[test]
++fn leftward_block_puts_cursor_on_left_edge() {
++    let mut harness = harness_with(Config::default(), "abcd\nefgh\nijkl");
++    let (x0, y0) = harness.find_text_on_screen("abcd").unwrap();
++    harness.send_key(KeyCode::End, KeyModifiers::NONE).unwrap();
++
++    alt_shift(&mut harness, KeyCode::Down, 1);
++    alt_shift(&mut harness, KeyCode::Left, 2);
++    harness.render().unwrap();
++
++    assert_eq!(selected_columns(&harness, x0, y0), vec![2, 3]);
++    assert_eq!(selected_columns(&harness, x0, y0 + 1), vec![2, 3]);
++    assert_eq!(harness.screen_cursor_position(), (x0 + 2, y0 + 1));
++    assert_eq!(copy(&mut harness), "cd\ngh");
++}
++
++#[test]
++fn zero_width_block_paints_nothing() {
++    let mut harness = harness_with(Config::default(), "abc\ndef\nghi");
++    let (x0, y0) = harness.find_text_on_screen("abc").unwrap();
++    harness.send_key(KeyCode::Right, KeyModifiers::NONE).unwrap();
++
++    alt_shift(&mut harness, KeyCode::Down, 2);
++    harness.render().unwrap();
++
++    for row in 0..3 {
++        assert!(
++            selected_columns(&harness, x0, y0 + row).is_empty(),
++            "row {row}\n{}",
++            harness.screen_to_string()
++        );
++    }
++    // Still a column of cursors: typing inserts on every line.
++    harness.type_text("X").unwrap();
++    harness.assert_buffer_content("aXbc\ndXef\ngXhi");
++}
++
++#[test]
++fn leading_tab_is_covered_wholly_and_highlight_stops_before_cursor() {
++    let mut config = Config::default();
++    config.editor.tab_size = 4;
++    let mut harness = harness_with(config, &"\tabcdefgh\n".repeat(3));
++
++    alt_shift(&mut harness, KeyCode::Down, 2);
++    alt_shift(&mut harness, KeyCode::Right, 3);
++    harness.render().unwrap();
++
++    let (cursor_x, cursor_y) = harness.screen_cursor_position();
++    let x0 = cursor_x - 6;
++    assert_eq!(harness.get_cell(cursor_x, cursor_y).as_deref(), Some("c"));
++    assert_eq!(
++        selected_columns(&harness, x0, cursor_y),
++        vec![0, 1, 2, 3, 4, 5],
++        "{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(copy(&mut harness), "\tab\n\tab\n\tab");
++}
++
++#[test]
++fn virtual_one_column_block_paints_one_cell_past_short_line() {
++    let mut config = Config::default();
++    config.editor.virtual_space = VirtualSpaceMode::Block;
++    let mut harness = harness_with(config, "aaaa\nbb\ncccc");
++    let (x0, y0) = harness.find_text_on_screen("aaaa").unwrap();
++
++    for _ in 0..3 {
++        harness
++            .send_key(KeyCode::Right, KeyModifiers::NONE)
++            .unwrap();
++    }
++    alt_shift(&mut harness, KeyCode::Down, 2);
++    alt_shift(&mut harness, KeyCode::Right, 1);
++    harness.render().unwrap();
++
++    assert_eq!(selected_columns(&harness, x0, y0), vec![3]);
++    assert_eq!(
++        selected_columns(&harness, x0, y0 + 1),
++        vec![3],
++        "{}",
++        harness.screen_to_string()
++    );
++    assert_eq!(selected_columns(&harness, x0, y0 + 2), vec![3]);
++    assert_eq!(copy(&mut harness), "a\n \nc");
++}
++
++#[test]
++fn two_blocks_past_short_line_paint_only_their_own_columns() {
++    let mut config = Config::default();
++    config.editor.virtual_space = VirtualSpaceMode::Block;
++    let mut harness = harness_with(config, "zz  zz\na\nbbbbbbbb");
++    let (x0, y0) = harness.find_text_on_screen("zz  zz").unwrap();
++
++    // Select the first `zz` and add a cursor at the second.
++    harness
++        .send_key(KeyCode::Right, KeyModifiers::SHIFT)
++        .unwrap();
++    harness
++        .send_key(KeyCode::Right, KeyModifiers::SHIFT)
++        .unwrap();
++    harness.editor_mut().add_cursor_at_next_match();
++    assert_eq!(harness.cursor_count(), 2);
++
++    alt_shift(&mut harness, KeyCode::Down, 1);
++    alt_shift(&mut harness, KeyCode::Right, 1);
++    harness.render().unwrap();
++
++    assert_eq!(
++        selected_columns(&harness, x0, y0 + 1),
++        vec![2, 6],
++        "{}",
++        harness.screen_to_string()
++    );
++}
++
++#[test]
++fn zero_width_block_beside_another_keeps_its_text_in_copy() {
++    let mut harness = harness_with(Config::default(), "zz\nab zz.cd");
++
++    // Cursors at the end of line 0 and after the `zz` on line 1.
++    harness
++        .send_key(KeyCode::Right, KeyModifiers::SHIFT)
++        .unwrap();
++    harness
++        .send_key(KeyCode::Right, KeyModifiers::SHIFT)
++        .unwrap();
++    harness.editor_mut().add_cursor_at_next_match();
++    assert_eq!(harness.cursor_count(), 2);
++
++    // The first cursor is clamped at its line end (zero width); the second
++    // grows over `.`.
++    alt_shift(&mut harness, KeyCode::Right, 1);
++    harness.render().unwrap();
++
++    assert!(copy(&mut harness).contains('.'));
++}
+--- a/crates/fresh-editor/tests/e2e/mod.rs
++++ b/crates/fresh-editor/tests/e2e/mod.rs
+@@ -126,6 +126,7 @@
+ pub mod issue_3077_tab_padding_markers;
+ pub mod issue_3079_guide_and_tab_marker;
+ pub mod issue_3090_angle_brackets_not_rainbow;
++pub mod block_selection_half_open;
+ pub mod issue_3148_block_selection_tabs;
+ pub mod issue_3192_scrollbar_drag_cursor;
+ pub mod issue_623_prompt_dropdown_scrollbar;
+--- a/docs/visual-regression/screenshots/Comprehensive_UI_A_01_state_a.svg
++++ b/docs/visual-regression/screenshots/Comprehensive_UI_A_01_state_a.svg
+@@ -1448,7 +1448,7 @@
+   <rect x="486" y="198" width="9" height="18" fill="#000000"/>
+   <text x="487" y="212" fill="#ffffff" class="terminal" style="">-</text>
+   <rect x="495" y="198" width="9" height="18" fill="#000000"/>
+-  <text x="496" y="212" fill="#8be9fd" class="terminal" style="">&gt;</text>
++  <text x="496" y="212" fill="#ffffff" class="terminal" style="">&gt;</text>
+   <rect x="504" y="198" width="9" height="18" fill="#000000"/>
+   <rect x="513" y="198" width="9" height="18" fill="#000000"/>
+   <text x="514" y="212" fill="#ffffff" class="terminal" style="">i</text>
+@@ -3423,22 +3423,23 @@
+   <text x="163" y="518" fill="#ffffff" class="terminal" style="">n</text>
+   <rect x="171" y="504" width="9" height="18" fill="#141414"/>
+   <rect x="180" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="181" y="518" fill="#ffffff" class="terminal" style="">6</text>
++  <text x="181" y="518" fill="#ffffff" class="terminal" style="">1</text>
+   <rect x="189" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="190" y="518" fill="#ffffff" class="terminal" style="">,</text>
++  <text x="190" y="518" fill="#ffffff" class="terminal" style="">9</text>
+   <rect x="198" y="504" width="9" height="18" fill="#141414"/>
++  <text x="199" y="518" fill="#ffffff" class="terminal" style="">,</text>
+   <rect x="207" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="208" y="518" fill="#ffffff" class="terminal" style="">C</text>
+   <rect x="216" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="217" y="518" fill="#ffffff" class="terminal" style="">o</text>
++  <text x="217" y="518" fill="#ffffff" class="terminal" style="">C</text>
+   <rect x="225" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="226" y="518" fill="#ffffff" class="terminal" style="">l</text>
++  <text x="226" y="518" fill="#ffffff" class="terminal" style="">o</text>
+   <rect x="234" y="504" width="9" height="18" fill="#141414"/>
++  <text x="235" y="518" fill="#ffffff" class="terminal" style="">l</text>
+   <rect x="243" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="244" y="518" fill="#ffffff" class="terminal" style="">1</text>
+   <rect x="252" y="504" width="9" height="18" fill="#141414"/>
+-  <text x="253" y="518" fill="#ffffff" class="terminal" style="">2</text>
++  <text x="253" y="518" fill="#ffffff" class="terminal" style="">1</text>
+   <rect x="261" y="504" width="9" height="18" fill="#141414"/>
++  <text x="262" y="518" fill="#ffffff" class="terminal" style="">2</text>
+   <rect x="270" y="504" width="9" height="18" fill="#141414"/>
+   <rect x="279" y="504" width="9" height="18" fill="#141414"/>
+   <rect x="288" y="504" width="9" height="18" fill="#141414"/>
+--- a/docs/visual-regression/screenshots/Comprehensive_UI_B_01_state_b.svg
++++ b/docs/visual-regression/screenshots/Comprehensive_UI_B_01_state_b.svg
+@@ -3180,7 +3180,7 @@
+   <text x="1054" y="356" fill="#8c8c8c" class="terminal" style="">i</text>
+   <rect x="1062" y="342" width="9" height="18" fill="#000000"/>
+   <text x="1063" y="356" fill="#8c8c8c" class="terminal" style="">n</text>
+-  <rect x="1071" y="342" width="9" height="18" fill="#505050"/>
++  <rect x="1071" y="342" width="9" height="18" fill="#ffff00"/>
+   <rect x="0" y="360" width="9" height="18" fill="#000000"/>
+   <text x="1" y="374" fill="#00ffff" class="terminal" style="">│</text>
+   <rect x="9" y="360" width="9" height="18" fill="#000000"/>
